@@ -1,0 +1,1165 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<title>Gimnasio Creative OS</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gimnasio">
+<meta name="theme-color" content="#0e0f0d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/* Una mano, una pantalla: en la sesión todo entra en el alto del teléfono (imagen flexible, controles fijos abajo). */
+:root{
+  --bg:#0e0f0d; --bg2:#141512; --card:#1b1c19; --card-2:#24251f; --media:#191a17;
+  --line:rgba(246,246,243,.09); --fg:#f6f6f3; --muted:rgba(246,246,243,.6); --faint:rgba(246,246,243,.42);
+  --accent:#d4f55a; --accent-strong:#c3e640; --accent-ink:#d4f55a; --on-accent:#141512;
+  --ink:#f6f6f3; --on-ink:#f6f6f3; --warn:#ffcf7a; --warn-bg:rgba(255,190,80,.14); --danger:#ff8a80;
+  --top-extra:0px; --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px); --r-lg:24px; --r-md:16px;
+  --font:'Inter',-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:var(--font);color:var(--fg);background:var(--bg);
+  background-image:radial-gradient(80% 30% at 100% 0%,rgba(212,245,90,.10) 0%,transparent 70%),linear-gradient(180deg,var(--bg2),var(--bg) 60%);
+  background-attachment:fixed;-webkit-font-smoothing:antialiased;font-size:15px;-webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input,textarea{font:inherit;color:var(--fg);-webkit-user-select:text;user-select:text}
+img{-webkit-user-drag:none}
+.muted{color:var(--muted)} .faint{color:var(--faint)}
+.eyebrow{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 20px;border-radius:999px;font-weight:700;font-size:16px;transition:transform .12s,background .2s}
+.btn:active{transform:scale(.97)}
+.btn-accent{background:var(--accent);color:var(--on-accent)}
+.btn-ink{background:var(--ink);color:var(--on-ink)}
+.btn-soft{background:var(--card);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.btn-block{width:100%}
+.card{background:var(--card);border-radius:var(--r-lg);box-shadow:0 1px 2px rgba(20,21,18,.04),0 10px 30px rgba(20,21,18,.06)}
+.ic{width:22px;height:22px;flex:none}
+
+/* ---------- Páginas con scroll (Inicio, Historial, Peso) ---------- */
+.page{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:calc(12px + var(--top-extra)) 110px}
+.page-head{padding:8px 4px 18px}
+.page-head h1{font-size:40px;line-height:1;margin:6px 0 0;font-weight:800;letter-spacing:-.03em}
+.page-head .sub{margin-top:8px;font-size:15px;color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:14px}
+.section-title{display:flex;justify-content:space-between;align-items:baseline;margin:10px 4px 0}
+.section-title h2{font-size:19px;margin:0;font-weight:800;letter-spacing:-.01em}
+.carousel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:4px max(16px,env(safe-area-inset-left,0px)) 10px;scrollbar-width:none}
+.carousel::-webkit-scrollbar{display:none}
+.ex-card{flex:0 0 172px;scroll-snap-align:start;padding:8px;display:flex;flex-direction:column;gap:8px;text-align:left}
+.ex-card .thumb{aspect-ratio:4/3;border-radius:16px;background:var(--media);display:grid;place-items:center;overflow:hidden}
+.ex-card .thumb img{width:100%;height:100%;object-fit:contain}
+.ex-card .n{font-size:14px;font-weight:700;line-height:1.25;padding:0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
+.ex-card .m{font-size:13px;color:var(--muted);padding:0 4px 4px;font-variant-numeric:tabular-nums}
+.ex-card .idx{font-size:11px;font-weight:800;color:var(--accent-ink);padding:0 4px}
+.week{padding:16px}
+.week-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px}
+.wd{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:600}
+.wd i{width:34px;height:34px;border-radius:50%;background:var(--card-2);display:grid;place-items:center;font-style:normal;font-size:12px;color:var(--fg);font-weight:800}
+.wd.on i{background:var(--accent)}
+.wd.today i{box-shadow:inset 0 0 0 2px var(--ink)}
+.choice{padding:16px;display:flex;flex-direction:column;gap:12px}
+.choice p{margin:0;line-height:1.45}
+.choice .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.list{display:flex;flex-direction:column;padding:4px 16px}
+.li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line);font-size:15px}
+.li:first-child{border-top:0}
+.li .r{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+.li .l{min-width:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{padding:16px}
+.stat b{display:block;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat span{font-size:13px;color:var(--muted)}
+.spark{width:72px;height:24px;flex:none}
+.notice{padding:12px 14px;border-radius:var(--r-md);background:var(--warn-bg);color:var(--fg);font-size:14px;line-height:1.4}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--card-2);color:var(--muted)}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+.tag.ok{background:#eef8cf;color:var(--accent-ink)}
+
+/* ---------- Barra de pestañas ---------- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + var(--safe-bottom)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,rgba(236,237,232,0),rgba(236,237,232,.96) 35%)}
+.tabs{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:5px;border-radius:999px;background:var(--ink);box-shadow:0 10px 30px rgba(20,21,18,.2)}
+.tabs button{height:46px;border-radius:999px;font-size:14px;font-weight:700;color:rgba(246,246,243,.62);display:flex;align-items:center;justify-content:center;gap:6px}
+.tabs button[aria-current="page"]{background:var(--accent);color:var(--on-accent)}
+
+/* ---------- Sesión: pantalla fija ---------- */
+.sess{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:calc(var(--safe-top) + var(--top-extra) + 8px);padding-bottom:calc(var(--safe-bottom) + 10px);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));max-width:600px;margin:0 auto;gap:10px}
+.s-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
+.s-title{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.s-title small{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:6px;font-variant-numeric:tabular-nums}
+.round{width:44px;height:44px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;flex:none}
+.segs{display:flex;gap:4px;flex:none}
+.segs i{flex:1;height:5px;border-radius:9px;background:rgba(20,21,18,.1);overflow:hidden;position:relative}
+.segs i b{position:absolute;inset:0;right:auto;background:var(--ink);border-radius:9px}
+.segs i.cur{background:rgba(20,21,18,.22)}
+.strip{display:flex;gap:8px;overflow-x:auto;flex:none;margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:2px max(16px,env(safe-area-inset-left,0px));scrollbar-width:none;scroll-behavior:smooth}
+.strip::-webkit-scrollbar{display:none}
+.th{position:relative;width:52px;height:52px;border-radius:15px;flex:none;background:var(--card);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.th img{width:100%;height:100%;object-fit:cover}
+.th.cur{box-shadow:0 0 0 2.5px var(--ink)}
+.th.done::after{content:"";position:absolute;inset:0;background:rgba(212,245,90,.78) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23141512' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/24px no-repeat}
+.th.skip img{opacity:.35;filter:grayscale(1)}
+.th .part{position:absolute;left:4px;right:4px;bottom:4px;height:4px;border-radius:4px;background:rgba(255,255,255,.8);overflow:hidden}
+.th .part b{display:block;height:100%;background:var(--ink)}
+.th-act{display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--muted);background:var(--card)}
+.th-act.done{background:var(--accent);color:var(--on-accent)}
+.stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px;touch-action:pan-y}
+.media{flex:1 1 auto;min-height:96px;border-radius:var(--r-lg);background:var(--media);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.media img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
+.media .badge{position:absolute;left:10px;top:10px;font-size:12px;font-weight:800;background:var(--ink);color:var(--on-ink);border-radius:9px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.media .skipped-lbl{position:absolute;right:10px;top:10px;font-size:12px;font-weight:700;background:var(--warn-bg);color:var(--warn);padding:5px 10px;border-radius:999px}
+.ex-title{display:flex;align-items:flex-start;gap:10px;flex:none}
+.ex-title h2{flex:1;min-width:0;margin:0;font-size:21px;line-height:1.18;font-weight:800;letter-spacing:-.015em;text-wrap:balance}
+.target{flex:none;font-size:14px;font-weight:800;background:var(--ink);color:var(--on-ink);padding:6px 10px;border-radius:999px;font-variant-numeric:tabular-nums;margin-top:1px}
+.last-row{display:flex;align-items:center;gap:8px;flex:none;margin-top:-4px}
+.last{flex:1;min-width:0;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sug{flex:none;font-size:13px;font-weight:800;padding:6px 10px;border-radius:999px;background:var(--accent);color:var(--on-accent)}
+.cue{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(20,21,18,.78);color:#fff;font-size:12.5px;font-weight:600;line-height:1.35;padding:7px 11px;border-radius:12px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);text-align:center}
+.last b{color:var(--fg);font-weight:700}
+.ctrls{display:grid;grid-template-columns:1.15fr 1fr;gap:8px;flex:none}
+.stepper{display:flex;align-items:stretch;background:var(--card);border-radius:var(--r-md);box-shadow:inset 0 0 0 1px var(--line);height:62px;overflow:hidden}
+.stepper>button{width:48px;flex:none;display:grid;place-items:center;transition:background .15s}
+.stepper>button:active{background:var(--card-2)}
+.stepper .mid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:0;background:none}
+.stepper .val{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap;line-height:1.1}
+.stepper .lbl{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.03em;white-space:nowrap}
+.stepper .lbl.link{color:var(--accent-ink)}
+.sets{display:flex;justify-content:space-between;gap:8px;flex:none}
+.set{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;min-width:0}
+.set .dot{width:58px;height:58px;border-radius:50%;border:2px dashed rgba(20,21,18,.25);display:grid;place-items:center;font-size:19px;font-weight:800;color:var(--fg);transition:transform .15s,background .2s}
+.set:active .dot{transform:scale(.9)}
+.set.next .dot{border:2px solid var(--ink);background:var(--card)}
+.set.done .dot{border:2px solid var(--accent-strong);background:var(--accent);color:var(--on-accent)}
+.set.done{color:var(--fg)}
+.minor{display:flex;justify-content:center;gap:6px;flex:none;margin-top:-2px}
+.minor button{font-size:13px;font-weight:600;color:var(--muted);padding:8px 12px;border-radius:999px;display:flex;align-items:center;gap:6px}
+.minor button.on{background:var(--warn-bg);color:var(--warn)}
+.minor .ic{width:16px;height:16px}
+.bar{display:flex;gap:8px;align-items:center;flex:none}
+.bar .grow{flex:1;min-width:0}
+.timer{display:flex;align-items:center;gap:8px;height:60px;padding:0 8px 0 10px;border-radius:999px;background:var(--ink);color:var(--on-ink)}
+.ring{width:42px;height:42px;flex:none}
+.ring circle{fill:none;stroke-width:5}
+.timer .t{flex:1;min-width:0;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.timer .t small{display:block;font-size:10.5px;font-weight:700;color:rgba(246,246,243,.6);letter-spacing:.07em;text-transform:uppercase;margin-top:3px}
+.timer button{height:42px;min-width:42px;padding:0 8px;border-radius:999px;background:rgba(246,246,243,.14);font-weight:700;font-size:14px;color:var(--on-ink)}
+.bar .btn{min-height:60px}
+.btn-next{flex:none;padding:0 22px}
+.btn-next.compact{width:60px;padding:0}
+.act-grid{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent);padding-bottom:18px!important;display:grid;grid-template-columns:1fr 1fr;gap:8px;overflow:auto;min-height:0;flex:1 1 auto;align-content:start;padding:2px}
+.act{min-height:64px;border-radius:var(--r-md);background:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:10px 12px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:3px;font-weight:700;font-size:14px;line-height:1.25}
+.act small{font-size:11px;font-weight:700;color:var(--accent-ink)}
+.act.on{background:var(--accent);box-shadow:none;color:var(--on-accent)}
+.act.on small{color:var(--on-accent)}
+.act.extra{font-weight:600}
+.add{display:flex;gap:8px;flex:none}
+.add input{flex:1;min-width:0;height:52px;border-radius:var(--r-md);border:0;box-shadow:inset 0 0 0 1px var(--line);background:var(--card);padding:0 14px;font-size:16px}
+.act-head h2{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em}
+.act-head p{margin:4px 0 0;color:var(--muted);font-size:14px}
+
+/* ---------- Hojas ---------- */
+.sheet-bg{position:fixed;inset:0;background:rgba(20,21,18,.32);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:fade .18s}
+.sheet{width:100%;max-width:560px;max-height:calc(100dvh - var(--safe-top) - var(--top-extra) - 28px);overflow-y:auto;overscroll-behavior:contain;background:var(--bg2);border-radius:28px 28px 0 0;padding:10px max(16px,env(safe-area-inset-right,0px)) calc(18px + var(--safe-bottom)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:12px;animation:up .22s cubic-bezier(.2,.8,.2,1)}
+.grab{width:40px;height:5px;border-radius:9px;background:rgba(20,21,18,.18);margin:0 auto 4px}
+.sheet h3{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.sheet p{margin:0;line-height:1.45;color:var(--muted)}
+.note{width:100%;min-height:96px;border-radius:var(--r-md);border:0;box-shadow:inset 0 0 0 1px var(--line);background:var(--card);padding:12px;resize:none;font-size:16px}
+.menu-item{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-radius:var(--r-md);background:var(--card);font-weight:700;font-size:16px;text-align:left}
+.menu-item.danger{color:var(--danger)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-bottom,0px) + 96px);background:var(--ink);color:var(--on-ink);padding:12px 18px;border-radius:999px;font-weight:700;font-size:14px;z-index:30;white-space:nowrap;box-shadow:0 10px 30px rgba(20,21,18,.25);animation:tup .2s}
+.toast.top{bottom:auto;top:calc(var(--safe-top,0px) + var(--top-extra,0px) + 14px);animation-name:tdown}
+@keyframes up{from{transform:translateY(16px);opacity:0}}@keyframes tup{from{transform:translate(-50%,10px);opacity:0}}@keyframes tdown{from{transform:translate(-50%,-10px);opacity:0}}
+@keyframes fade{from{opacity:0}}
+.toast{animation:none}
+.slide-l{animation:slideL .22s ease-out} .slide-r{animation:slideR .22s ease-out}
+@keyframes slideL{from{transform:translateX(24px);opacity:.3}} @keyframes slideR{from{transform:translateX(-24px);opacity:.3}}
+@media (max-height:700px){ .stepper{height:56px} .set .dot{width:52px;height:52px} .ex-title h2{font-size:19px} .bar .btn,.timer{min-height:54px;height:54px} .th{width:46px;height:46px} }
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Ajuste por pasos para pantallas bajas (lo aplica ajustar()) */
+.sess.t1{gap:8px}.sess.t1 .stage{gap:8px}
+.sess.t1 .th{width:44px;height:44px;border-radius:13px}
+.sess.t1 .stepper{height:52px}.sess.t1 .set .dot{width:48px;height:48px;font-size:17px}
+.sess.t1 .ex-title h2{font-size:18px}.sess.t1 .bar .btn,.sess.t1 .timer{min-height:52px;height:52px}
+.sess.t1 .act{min-height:54px}.sess.t1 .act-head h2{font-size:24px}
+.sess.t2 .segs{display:none}.sess.t2 .minor button{padding:4px 10px}
+.sess.t2 .set{gap:2px;font-size:11px}.sess.t2 .set .dot{width:44px;height:44px}
+.sess.t2 .stepper{height:48px}.sess.t2 .stepper .val{font-size:19px}
+.sess.t2 .ex-title h2{font-size:17px}.sess.t2 .cue{font-size:12px}
+.sess.t2 .act-head p{display:none}.sess.t2 .s-top .btn-round,.sess.t2 .s-top button{transform:scale(.9)}
+.sess.t3 .th{width:38px;height:38px;border-radius:11px}.sess.t3 .set .dot{width:40px;height:40px;font-size:16px}
+.sess.t3 .minor{margin:-4px 0}.sess.t3 .stepper{height:44px}.sess.t3 .media{min-height:80px}.sess.t3 .act{min-height:46px;padding:6px 10px}
+
+.ex-list{list-style:none;margin:0;padding:6px 14px}
+.ex-list li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ex-list li:last-child{border-bottom:0}
+.ex-list img{width:52px;height:40px;border-radius:10px;object-fit:cover;flex:none;background:var(--media)}
+.ex-list .n{flex:1;min-width:0;font-weight:700;font-size:15px;line-height:1.25}
+.ex-list .m{font-size:13px;font-weight:700;color:var(--muted);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stepper .val small{font-size:14px;font-weight:700;color:var(--muted)}
+
+.menu-item{min-height:50px}.sheet .eyebrow{margin-bottom:-4px}
+
+/* ===== Jerarquía: zona clara para ver, zona oscura para hacer ===== */
+:root{--glow:0 0 0 1px rgba(212,245,90,.6),0 8px 26px rgba(196,236,60,.45)}
+.btn-accent{box-shadow:var(--glow)}
+/* Tira: lo que no es actual baja de intensidad */
+.th{opacity:.55;transition:opacity .2s,transform .2s}
+.th.cur{opacity:1;transform:scale(1.06);box-shadow:0 0 0 2.5px var(--ink),0 6px 16px rgba(20,21,18,.18)}
+.th.done{opacity:.9}
+/* Foto con profundidad */
+.media{box-shadow:0 1px 2px rgba(20,21,18,.06),0 14px 30px rgba(20,21,18,.12)}
+.target{background:var(--card);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
+.s-title{font-size:20px}
+/* Dock oscuro */
+.dock{flex:none;display:flex;flex-direction:column;gap:12px;background:linear-gradient(180deg,#1d1f1a,#121310);color:var(--on-ink);margin:2px calc(-1 * max(16px,env(safe-area-inset-left,0px))) calc(-1 * (var(--safe-bottom) + 10px));padding:16px max(16px,env(safe-area-inset-left,0px)) calc(var(--safe-bottom) + 12px);border-radius:28px 28px 0 0;box-shadow:0 -12px 32px rgba(20,21,18,.16)}
+.dock .stepper{background:rgba(246,246,243,.07);box-shadow:inset 0 0 0 1px rgba(246,246,243,.08);color:var(--on-ink)}
+.dock .stepper>button{color:var(--on-ink)}
+.dock .stepper>button:active{background:rgba(246,246,243,.12)}
+.dock .stepper .val small{color:rgba(246,246,243,.55)}
+.dock .set{color:rgba(246,246,243,.6)}
+.dock .set .dot{border-color:rgba(246,246,243,.22);color:rgba(246,246,243,.55)}
+.dock .set.next .dot{border:2.5px solid var(--accent);background:rgba(212,245,90,.08);color:var(--accent);box-shadow:0 0 0 6px rgba(212,245,90,.1),0 0 26px rgba(212,245,90,.35);animation:latido 1.8s ease-in-out infinite}
+.dock .set.done .dot{border-color:var(--accent);background:var(--accent);color:var(--on-accent);box-shadow:0 0 18px rgba(212,245,90,.35)}
+.dock .set.done{color:var(--on-ink)}
+@keyframes latido{50%{box-shadow:0 0 0 9px rgba(212,245,90,.06),0 0 34px rgba(212,245,90,.5)}}
+.dock .btn-soft{background:rgba(246,246,243,.09);color:var(--on-ink);box-shadow:none}
+.dock .btn-ink{background:rgba(246,246,243,.14);color:var(--on-ink)}
+.dock .timer{background:rgba(246,246,243,.08)}
+.dock .bar .btn-accent{box-shadow:0 0 0 1px rgba(212,245,90,.7),0 0 28px rgba(212,245,90,.4)}
+/* Inicio: héroe oscuro */
+.hero{background:linear-gradient(160deg,#20231c,#121310 70%);color:var(--on-ink);border-radius:28px;padding:20px 18px 18px;margin-bottom:14px;display:flex;flex-direction:column;gap:16px;box-shadow:0 18px 40px rgba(20,21,18,.22);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-60px;top:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(212,245,90,.35),transparent 70%);pointer-events:none}
+.hero .page-head{padding:0}
+.hero .eyebrow,.hero .page-head .sub{color:rgba(246,246,243,.6)}
+.hero .choice{background:rgba(246,246,243,.06);box-shadow:inset 0 0 0 1px rgba(246,246,243,.08);color:var(--on-ink)}
+.hero .choice .muted{color:rgba(246,246,243,.6)}
+.hero .btn-soft{background:rgba(246,246,243,.1);color:var(--on-ink);box-shadow:none}
+@media (prefers-reduced-motion:reduce){.dock .set.next .dot{animation:none}}
+.choice .btns .btn{white-space:nowrap;padding:0 10px;font-size:15px}
+
+/* ===== v3: foto protagonista + panel de acción ===== */
+.pill{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 12px 0 16px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:15px;color:var(--fg)}
+.pill b{font-weight:800}.pill span{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}.pill .ic{width:18px;height:18px;opacity:.6}
+.segs i.seg-act{flex:.45}
+.sess.modo-ex{gap:0;padding-top:0}
+.hm{position:relative;flex:1 1 auto;min-height:150px;margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px)));border-radius:0;background:#141512;box-shadow:none;overflow:hidden;display:block}
+.hm-bg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(26px) saturate(1.15) brightness(.5);transform:scale(1.1)}
+.hm-img{position:absolute;left:0;width:100%;top:calc(var(--safe-top) + var(--top-extra) + 74px);height:calc(100% - var(--safe-top) - var(--top-extra) - 74px - 112px);object-fit:contain;max-width:none;max-height:none}
+.hm-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,11,9,.55) 0,rgba(10,11,9,0) calc(var(--safe-top) + var(--top-extra) + 90px),rgba(10,11,9,0) 58%,rgba(10,11,9,.82) 100%);pointer-events:none}
+.hm .s-top{position:absolute;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));top:calc(var(--safe-top) + var(--top-extra) + 8px);z-index:2}
+.hm .pill,.hm .round{background:rgba(20,21,18,.42);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.hm .pill span{color:rgba(255,255,255,.72)}.hm .pill .ic{opacity:.85}
+.hm .segs{position:absolute;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));top:calc(var(--safe-top) + var(--top-extra) + 60px);z-index:2}
+.hm .segs i{background:rgba(255,255,255,.22);height:4px}.hm .segs i b{background:var(--accent)}.hm .segs i.cur{background:rgba(255,255,255,.42)}
+.hm .skipped-lbl{top:calc(var(--safe-top) + var(--top-extra) + 76px)}
+.hm-cap{position:absolute;left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:42px;color:#fff;z-index:2}
+.hm-cap h2{margin:0;font-size:25px;line-height:1.12;font-weight:800;letter-spacing:-.02em;text-wrap:balance;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.hm-cap p{margin:8px 0 0;display:flex;align-items:center;gap:10px}
+.hm-cap .target{background:var(--accent);color:var(--on-accent);box-shadow:none;margin:0;font-size:13px;padding:5px 10px}
+.cue-t{font-size:13px;line-height:1.3;color:rgba(255,255,255,.82);min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.modo-ex .dock{margin-top:-28px;position:relative;z-index:3;padding-top:18px;gap:12px}
+.dock .last-row{margin:0;min-height:28px}
+.dock .last{color:rgba(246,246,243,.6);font-size:13px}.dock .last b{color:var(--on-ink)}
+.dock .sug{box-shadow:0 0 18px rgba(212,245,90,.4)}
+.chip-on{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:6px 10px;border-radius:999px;background:rgba(255,190,80,.16);color:#ffcf7a}
+.chip-on .ic{width:15px;height:15px}
+.ctrls{grid-template-columns:1.35fr 1fr}
+.stepper .mid{gap:0}
+.stepper .lbl{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+.dock .stepper .lbl{color:rgba(246,246,243,.45)}
+.stepper.big .val{font-size:26px}
+/* Series: tres pastillas */
+.sets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dock .set{height:56px;flex-direction:row;justify-content:center;gap:6px;border-radius:18px;background:rgba(246,246,243,.06);box-shadow:inset 0 0 0 1.5px rgba(246,246,243,.12);color:rgba(246,246,243,.5);font-size:15px;font-weight:800;transition:transform .12s,background .2s}
+.dock .set:active{transform:scale(.96)}
+.dock .set b{font-size:20px;font-weight:800}
+.dock .set small{font-size:10.5px;font-weight:700;line-height:1.1;max-width:62px;text-align:left}
+.dock .set.next{color:var(--accent);background:rgba(212,245,90,.08);box-shadow:inset 0 0 0 2px var(--accent),0 0 24px rgba(212,245,90,.3);animation:latido2 1.8s ease-in-out infinite}
+.dock .set.done{background:var(--accent);color:var(--on-accent);box-shadow:0 0 20px rgba(212,245,90,.3)}
+.dock .set.done .ic{width:20px;height:20px}
+@keyframes latido2{50%{box-shadow:inset 0 0 0 2px var(--accent),0 0 34px rgba(212,245,90,.5)}}
+@media (prefers-reduced-motion:reduce){.dock .set.next{animation:none}}
+/* Lista de ejercicios */
+.lista-item{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 12px;border-radius:var(--r-md);background:var(--card);text-align:left}
+.lista-item.cur{box-shadow:inset 0 0 0 2px var(--ink)}
+.lista-item img,.li-act{width:56px;height:42px;border-radius:10px;object-fit:cover;flex:none}
+.li-act{display:grid;place-items:center;background:var(--card-2);font-size:11px;font-weight:800;color:var(--muted)}
+.lista-item .n{flex:1;min-width:0;font-weight:700;font-size:15px;line-height:1.25}
+.lista-item .st{flex:none;font-size:13px;font-weight:800;color:var(--muted)}
+.lista-item .st.ok{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center}
+.lista-item .st.ok .ic{width:16px;height:16px}.lista-item .st.skip{color:var(--warn)}
+/* Inicio: foto de fondo en el bloque principal */
+.hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.32;filter:saturate(.8)}
+.hero{isolation:isolate}.hero>*:not(.hero-bg){position:relative}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,19,16,.35),rgba(18,19,16,.92) 75%);z-index:0;pointer-events:none}
+.hero>.page-head,.hero>.btn,.hero>.choice{z-index:1}
+/* Pantallas bajas */
+.sess.modo-ex.t1 .hm-cap h2{font-size:22px}.sess.modo-ex.t1 .dock .set{height:50px}
+.sess.modo-ex.t2 .cue-t{display:none}.sess.modo-ex.t2 .dock{gap:9px;padding-top:16px}
+.sess.modo-ex.t3 .dock .last-row{display:none}
+
+/* ===== v3.1: más brillo, separación y aparición progresiva ===== */
+.modo-ex .dock{border-top:1px solid rgba(212,245,90,.28);box-shadow:0 -1px 0 rgba(212,245,90,.12),0 -22px 44px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.04)}
+.modo-ex .dock::before{content:"";position:absolute;left:18%;right:18%;top:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(212,245,90,.85),transparent);filter:blur(.5px);box-shadow:0 0 18px rgba(212,245,90,.55)}
+.dock .ctrls{padding:10px;margin:0 -2px;border-radius:22px;background:rgba(246,246,243,.035);box-shadow:inset 0 0 0 1px rgba(246,246,243,.06)}
+.dock .stepper{background:rgba(246,246,243,.06)}
+.dock .set.next{box-shadow:inset 0 0 0 2px var(--accent),0 0 30px rgba(212,245,90,.42),0 0 60px rgba(212,245,90,.14)}
+@keyframes latido2{50%{box-shadow:inset 0 0 0 2px var(--accent),0 0 42px rgba(212,245,90,.6),0 0 80px rgba(212,245,90,.2)}}
+.dock .set.done{box-shadow:0 0 26px rgba(212,245,90,.4)}
+.dock .set.d1{opacity:.55}.dock .set.d2{opacity:.3}
+.dock .bar .btn-accent{box-shadow:0 0 0 1px rgba(212,245,90,.8),0 0 34px rgba(212,245,90,.5),0 0 70px rgba(212,245,90,.18)}
+.hm-cap .target{box-shadow:0 0 18px rgba(212,245,90,.45)}
+.dock .last.tip{color:var(--accent);font-weight:700;white-space:normal;line-height:1.3}
+.hm .segs i b{box-shadow:0 0 10px rgba(212,245,90,.6)}
+/* Aparición escalonada al cambiar de ejercicio */
+.dock.entra>*{animation:aparece .42s cubic-bezier(.2,.8,.2,1) both}
+.dock.entra>*:nth-child(2){animation-delay:.06s}.dock.entra>*:nth-child(3){animation-delay:.12s}.dock.entra>*:nth-child(4){animation-delay:.18s}
+.dock.entra .set:nth-child(2){animation:aparece .42s .2s both}.dock.entra .set:nth-child(3){animation:aparece .42s .28s both}
+.hm.slide-l .hm-cap,.hm.slide-r .hm-cap{animation:aparece .5s .05s cubic-bezier(.2,.8,.2,1) both}
+@keyframes aparece{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.dock.entra>*,.dock.entra .set,.hm .hm-cap{animation:none!important}}
+
+/* ===== v3.2: una sola grilla de 3 columnas para todo el panel ===== */
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid3 .span2{grid-column:span 2}
+.dock{gap:14px}
+.dock .ctrls{padding:0;margin:0;background:none;box-shadow:none;grid-template-columns:repeat(3,minmax(0,1fr))}
+.dock .stepper{height:60px;border-radius:18px}
+.dock .stepper>button{width:42px}
+.dock .stepper:not(.big)>button{width:34px}
+.stepper .mid{cursor:pointer;color:inherit;font:inherit}
+.stepper .val.vacio{color:var(--accent);font-size:19px}
+.dock .stepper.big .lbl{color:rgba(246,246,243,.42)}
+.dock .bar{display:grid}
+.dock .bar .btn{min-height:58px;height:58px;border-radius:18px;padding:0 12px;font-size:16px;width:100%}
+.timer-c{display:flex;align-items:center;justify-content:center;gap:6px;height:58px;border-radius:18px;background:rgba(246,246,243,.08);color:var(--on-ink);font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.timer-c .ring{width:30px;height:30px;flex:none}.timer-c .ring circle{fill:none;stroke-width:6}
+.dock .last-row{gap:12px;align-items:center}
+.prog{flex:none;display:flex;align-items:flex-end;gap:4px;height:26px;padding:2px 0}
+.prog i{width:7px;border-radius:3px;background:rgba(246,246,243,.22)}
+.prog i.ult{background:var(--accent);box-shadow:0 0 10px rgba(212,245,90,.6)}
+.dock .set small{display:none}
+.dock .set.next::after{content:"";}
+/* Hoja de peso */
+.peso-grande{font-size:52px;font-weight:800;text-align:center;letter-spacing:-.03em;font-variant-numeric:tabular-nums;padding:4px 0}
+.ps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ps-grid .btn{font-size:17px;font-variant-numeric:tabular-nums}
+.ps-rec{display:flex;flex-wrap:wrap;gap:8px}
+.chip-peso{height:40px;padding:0 14px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-weight:700}
+.sess.t1 .dock .stepper{height:52px}.sess.t1 .dock .bar .btn,.sess.t1 .timer-c{height:52px;min-height:52px}
+
+/* ===== v3.3: la foto se funde con el fondo, sin bordes duros ===== */
+.hm-img{top:calc(var(--safe-top) + var(--top-extra) + 84px);height:calc(100% - var(--safe-top) - var(--top-extra) - 84px - 96px);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 78%,transparent 100%),linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%);
+  -webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,transparent 0,#000 9%,#000 78%,transparent 100%),linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%);mask-composite:intersect}
+.hm-bg{filter:blur(30px) saturate(1.1) brightness(.42)}
+.hm .segs{top:calc(var(--safe-top) + var(--top-extra) + 62px)}
+
+/* ===== v4: encabezado con progreso del día y panel por jerarquía ===== */
+.hm .s-top{align-items:center;gap:10px}
+.hm .pill{height:auto;padding:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;flex-direction:column;align-items:flex-start;gap:1px;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.hm .pill b{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.hm .pill span{display:inline-flex;align-items:center;gap:4px;font-size:18px;font-weight:800;color:#fff;letter-spacing:-.01em}
+.hm .pill span .ic{width:18px;height:18px;opacity:.7}
+.hm .pct{margin-left:auto;display:flex;align-items:baseline;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.hm .pct b{font-size:30px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
+.hm .pct small{font-size:15px;font-weight:800;color:rgba(255,255,255,.6);margin-left:1px}
+.dprog{display:flex;flex-direction:column;gap:6px;align-items:stretch;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.hm .segs.dprog{top:calc(var(--safe-top) + var(--top-extra) + 62px)}
+.dp-bar{display:flex;gap:3px;height:8px}
+.dp-bar i{position:relative;overflow:hidden;border-radius:9px;background:rgba(255,255,255,.16);opacity:1!important}
+.dp-bar i b{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:9px;box-shadow:0 0 12px rgba(212,245,90,.6);transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.dp-bar i.cur{background:rgba(255,255,255,.34);box-shadow:0 0 0 1.5px rgba(255,255,255,.55)}
+.dp-bar i.ok b{background:var(--accent)}
+.dp-txt{font-size:12px;font-weight:600;color:rgba(255,255,255,.62);font-variant-numeric:tabular-nums}
+.dp-txt b{color:#fff;font-weight:800}
+.modo-act .dprog .dp-bar i{background:rgba(20,21,18,.12)}.modo-act .dprog .dp-bar i.cur{background:rgba(20,21,18,.22);box-shadow:none}
+.modo-act .dp-txt{color:var(--muted)}.modo-act .dp-txt b{color:var(--fg)}
+.modo-act .pct{margin-left:auto;display:flex;align-items:baseline}.modo-act .pct b{font-size:26px;font-weight:800}.modo-act .pct small{font-weight:800;color:var(--muted)}
+/* carga: una sola pieza, mitades iguales */
+.dock .ctrls.carga{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;margin:0;border-radius:20px;background:rgba(246,246,243,.06);box-shadow:inset 0 0 0 1px rgba(246,246,243,.09)}
+.dock .carga .stepper{background:none!important;box-shadow:none!important;height:66px;border-radius:0}
+.dock .carga .stepper+.stepper{border-left:1px solid rgba(246,246,243,.09)}
+.dock .carga .stepper>button:not(.mid){width:52px!important;position:relative}
+.dock .carga .stepper>button:not(.mid)::before{content:"";position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:rgba(246,246,243,.1);transition:background .15s,transform .12s}
+.dock .carga .stepper>button:not(.mid):active::before{background:rgba(246,246,243,.2);transform:scale(.92)}
+.dock .carga .stepper>button .ic{position:relative;width:18px;height:18px}
+.dock .carga .stepper .val{font-size:24px}
+.dock .carga .stepper .val.vacio{font-size:18px}
+/* series: fila liviana de seguimiento */
+.dock .sets.track{display:flex;align-items:center;gap:8px}
+.tr-l{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(246,246,243,.45);width:52px;flex:none}
+.dock .track .set{flex:1;height:40px;border-radius:12px;font-size:14px;animation:none!important;box-shadow:inset 0 0 0 1.5px rgba(246,246,243,.12)}
+.dock .track .set b{font-size:15px}
+.dock .track .set.next{background:rgba(212,245,90,.06);box-shadow:inset 0 0 0 1.5px rgba(212,245,90,.75)}
+.dock .track .set.done{background:rgba(212,245,90,.92);box-shadow:none}
+.dock .track .set.done .ic{width:16px;height:16px}
+.dock .track .set.d1{opacity:.6}.dock .track .set.d2{opacity:.4}
+/* acción: lo único fuerte del panel */
+.dock .bar.trio{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:10px}
+.dock .bar.trio.duo{grid-template-columns:64px minmax(0,1fr)}
+.dock .bar .sq{padding:0;height:62px;min-height:62px;border-radius:20px;display:grid;place-items:center}
+.dock .bar .sq .ic{width:24px;height:24px;margin:0}
+.dock .bar .principal{height:62px;min-height:62px;border-radius:20px;font-size:17px;font-weight:800;gap:8px;white-space:nowrap}
+.dock .bar .principal .ic{width:20px;height:20px}
+.dock .bar.trio .timer-c{width:64px;height:62px;min-height:62px;padding:0;border-radius:20px;position:relative;display:grid;place-items:center;gap:0}
+.dock .bar.trio .timer-c .ring{width:48px;height:48px;position:absolute;left:50%;top:50%;margin:-24px 0 0 -24px}
+.dock .bar.trio .timer-c #timer-t{position:relative;font-size:13px;font-weight:800}
+.sess.modo-ex.t1 .dock .carga .stepper{height:58px}.sess.modo-ex.t1 .dock .bar .principal,.sess.modo-ex.t1 .dock .bar .sq,.sess.modo-ex.t1 .dock .bar.trio .timer-c{height:56px;min-height:56px}
+.sess.modo-ex.t1 .dock .track .set{height:36px}
+.sess.modo-ex.t2 .dp-txt{display:none}
+.sess.t2 .segs.dprog{display:flex}
+.dock .carga .stepper .val.corp{font-size:17px}
+.dock .track .set.done{background:rgba(212,245,90,.16);color:var(--accent);box-shadow:inset 0 0 0 1.5px rgba(212,245,90,.35)}
+.modo-act .s-top{align-items:center;gap:10px}
+.modo-act .pill{height:auto;padding:0;background:none;box-shadow:none;flex-direction:column;align-items:flex-start;gap:1px}
+.modo-act .pill b{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink,#5b7a00)}
+.modo-act .pill span{display:inline-flex;align-items:center;gap:4px;font-size:18px;font-weight:800;color:var(--fg)}
+.hm-img{top:calc(var(--safe-top) + var(--top-extra) + 100px);height:calc(100% - var(--safe-top) - var(--top-extra) - 100px - 92px)}
+
+/* ===== v4.1: barra en degradé + panel sin cajas ===== */
+.dp-bar{position:relative;display:block;height:8px;border-radius:9px;background:rgba(255,255,255,.14);overflow:visible}
+.dp-fill{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#5f7d0c 0%,#9cc523 45%,#e8ff86 100%);box-shadow:0 0 14px rgba(212,245,90,.55);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.dp-fill::after{content:"";position:absolute;right:-1px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#f1ffc0;box-shadow:0 0 12px 3px rgba(212,245,90,.75)}
+.dp-fill[style*="width:0%"]::after{display:none}
+.dp-tick{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(10,11,9,.55)}
+.dp-cur{position:absolute;top:-4px;bottom:-4px;border-radius:7px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
+.modo-act .dp-bar{background:rgba(20,21,18,.1)}.modo-act .dp-tick{background:rgba(255,255,255,.9)}
+.toast.top{top:calc(var(--safe-top,0px) + var(--top-extra,0px) + 108px)}
+/* carga compacta: el peso ya viene puesto, no hay que elegirlo cada vez */
+.carga-min{display:flex;align-items:center;gap:8px;height:60px;padding:0 8px 0 6px;border-radius:20px;background:rgba(246,246,243,.06);box-shadow:inset 0 0 0 1px rgba(246,246,243,.09)}
+.cm-v{background:none;border:0;color:var(--on-ink);font:inherit;font-size:24px;font-weight:800;letter-spacing:-.02em;padding:6px 6px;border-radius:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cm-v:active{background:rgba(246,246,243,.1)}
+.cm-x{color:rgba(246,246,243,.35);font-weight:700;font-size:17px}
+.cm-r{flex:1;min-width:0;color:var(--on-ink);font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cm-r>span+*,.cm-r{}.cm-r{font-size:24px}
+.cm-btn{flex:none;height:40px;padding:0 14px;border-radius:999px;background:rgba(246,246,243,.1);color:rgba(246,246,243,.85);font-weight:700;font-size:14px;border:0}
+.cm-btn:active{background:rgba(246,246,243,.2)}
+.sess.modo-ex.t1 .carga-min{height:52px}
+
+/* ===== v4.2: una sola grilla para todo el panel (64 | resto | 64) ===== */
+.modo-ex .dock{gap:12px}
+.dock .ctrls.carga{height:64px}
+.dock .carga .stepper{height:64px}
+.dock .carga .stepper>button:not(.mid){width:64px!important}
+.dock .carga .stepper>button:not(.mid)::before{width:40px;height:40px;margin:-20px 0 0 -20px}
+.dock .carga .stepper .val{font-size:24px;line-height:1.05}
+.dock .carga .stepper .val.vacio{font-size:20px}
+.dock .carga .stepper .lbl{margin-top:3px}
+.dock .sets.track{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:10px;align-items:center}
+.dock .track .tr-l{width:auto;text-align:center}
+.dock .track .tr-c{display:flex;gap:8px;min-width:0}
+.dock .track .set{height:44px;border-radius:14px}
+.dock .track .tr-n{text-align:center;font-size:13px;font-weight:700;color:rgba(246,246,243,.45);font-variant-numeric:tabular-nums}
+.dock .track .tr-n b{color:var(--on-ink);font-size:15px}
+.dock .track .set.done .ic{display:none}.dock .track .set{font-size:14px;padding:0 2px;white-space:nowrap}
+.dock .bar.trio{grid-template-columns:64px minmax(0,1fr) 64px;gap:10px}
+.dock .bar.trio.duo{grid-template-columns:64px minmax(0,1fr)}
+.dock .bar .sq,.dock .bar .principal,.dock .bar.trio .timer-c{height:60px;min-height:60px;border-radius:18px}
+.dock .ctrls.carga,.carga-min{border-radius:18px}
+.sess.modo-ex.t1 .dock .ctrls.carga,.sess.modo-ex.t1 .dock .carga .stepper{height:56px}
+.sess.modo-ex.t1 .dock .track .set{height:38px}
+.sess.modo-ex.t1 .dock .bar .sq,.sess.modo-ex.t1 .dock .bar .principal,.sess.modo-ex.t1 .dock .bar.trio .timer-c{height:54px;min-height:54px}
+
+.dock .carga .stepper .val small{font-size:14px;font-weight:700;color:rgba(246,246,243,.55);margin-left:1px}
+.dock .carga .stepper .val.corp{font-size:15px}
+@media (max-width:389px){
+  .dock .carga .stepper>button:not(.mid){width:52px!important}
+  .dock .carga .stepper>button:not(.mid)::before{width:36px;height:36px;margin:-18px 0 0 -18px}
+  .dock .sets.track,.dock .bar.trio{grid-template-columns:52px minmax(0,1fr) 52px}
+  .dock .bar.trio.duo{grid-template-columns:52px minmax(0,1fr)}
+  .dock .bar.trio .timer-c{width:52px}.dock .bar.trio .timer-c .ring{width:44px;height:44px;margin:-22px 0 0 -22px}
+  .dock .track .tr-l{font-size:9.5px;letter-spacing:.06em}
+}
+
+/* ===== v5: todo oscuro (antes Inicio y Activación eran claros y la sesión oscura) ===== */
+.card{box-shadow:inset 0 0 0 1px var(--line)}
+.btn-ink{background:rgba(246,246,243,.12);color:var(--fg)}
+.tabs{background:rgba(27,28,25,.92);box-shadow:inset 0 0 0 1px var(--line),0 10px 30px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.sheet-bg{background:rgba(0,0,0,.55)}
+.grab{background:rgba(246,246,243,.22)}
+.toast{background:#2a2b26;color:#f6f6f3;box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 0 1px rgba(246,246,243,.1)}
+.hero{box-shadow:inset 0 0 0 1px var(--line),0 18px 40px rgba(0,0,0,.4)}
+.modo-act .dp-bar{background:rgba(246,246,243,.14)}.modo-act .dp-tick{background:rgba(10,11,9,.55)}
+.modo-act .dp-txt{color:rgba(255,255,255,.62)}.modo-act .dp-txt b{color:#fff}
+.modo-act .pill b{color:var(--accent)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:var(--accent)}
+/* elegir día */
+.dias{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dia-b{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:58px;border-radius:16px;background:rgba(246,246,243,.07);box-shadow:inset 0 0 0 1px rgba(246,246,243,.1);color:var(--fg);transition:transform .12s,background .2s}
+.dia-b:active{transform:scale(.97)}
+.dia-b b{font-size:16px;font-weight:800}
+.dia-b small{font-size:11.5px;font-weight:600;color:rgba(246,246,243,.5)}
+.dia-b.on{background:rgba(212,245,90,.12);box-shadow:inset 0 0 0 2px var(--accent),0 0 20px rgba(212,245,90,.25)}
+.dia-b.on small{color:var(--accent)}
+.stage .dias{margin:2px 0 14px}
+.tabbar{background:linear-gradient(180deg,rgba(14,15,13,0),rgba(14,15,13,.96) 35%)}
+.tag.ok{background:rgba(212,245,90,.14)}
+
+/* versión web a pantalla completa: el contenido arranca debajo de la barra de estado */
+.web .page{padding-top:calc(12px + var(--safe-top))}
+.campo{width:100%;height:50px;border-radius:14px;border:0;background:rgba(246,246,243,.07);box-shadow:inset 0 0 0 1px var(--line);color:var(--fg);padding:0 14px;font-size:16px;outline:none}
+.campo:focus{box-shadow:inset 0 0 0 2px var(--accent)}
+.sheet label.eyebrow{display:block;margin-top:6px}
+</style>
+
+<div id="app"></div>
+<div id="layer"></div>
+<script>(() => {'use strict';
+// ---------- Rutina v1 (PDF «Rutina gym — Gastón», octubre 2026) ----------
+const RUTINA_VERSION = 'v1';
+const RUTINA = {
+  1: { fija: 'Sentado giros arriba de cabeza · 2 × 20', ejercicios: [
+    ['d1-01','Press plano con mancuernas alternado',3,'10','m'],
+    ['d1-02','Jalón arriba a un brazo',3,'10','q'],
+    ['d1-03','Vuelo lateral a un brazo parado',3,'10 c/lado','m'],
+    ['d1-04','Bíceps con mancuernas',3,'10','m'],
+    ['d1-05','Press cerrado con mancuernas (tríceps)',3,'10','m'],
+    ['d1-06','Face pull',3,'10','q'],
+    ['d1-07','Elevaciones de piernas en paralelas',3,'fallo','c'] ] },
+  2: { fija: 'Sentado pasadas laterales · 2 × 20', ejercicios: [
+    ['d2-01','Press inclinado con mancuernas',3,'10','m'],
+    ['d2-02','Jalón abierto al pecho',3,'10','q'],
+    ['d2-03','Press Arnold',3,'10','m'],
+    ['d2-04','Scott con barra',3,'10','q'],
+    ['d2-05','Flexiones en banco (tríceps)',3,'10','c'],
+    ['d2-06','Extensión en camilla',3,'10','q'],
+    ['d2-07','Flexiones en camilla',3,'10','q'] ] },
+  3: { fija: null, ejercicios: [
+    ['d3-01','Remo en máquina agarre abierto',3,'10','q'],
+    ['d3-02','Pec deck',3,'10','q'],
+    ['d3-03','Vuelo frontal parado con disco',3,'10','q'],
+    ['d3-04','Bíceps martillo',3,'10','m'],
+    ['d3-05','Tríceps sentado, extensión con mancuerna',3,'10','m'],
+    ['d3-06','Aductores en máquina',3,'10','q'] ] },
+};
+const TIPO = {}; for (const d of [1, 2, 3]) for (const e of RUTINA[d].ejercicios) TIPO[e[0]] = e[4];
+const ACTIVACIONES = ['Caminador 20 min','Bicicleta 20 min','Estiramientos','Pesas rusas izquierda y derecha','Rotación con palo'];
+const DESCANSO = 90;
+// Paso del + y − según el aparato: mancuernas de 2 en 2, máquinas, poleas y discos de 5 en 5. Se cambia tocando «± N kg».
+const PASO_POR_TIPO = { m: 1, q: 5, c: 5 };
+const PASOS = [5, 2.5, 2, 1, 0.5];
+
+// ---------- Utilidades ----------
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const hoyISO = () => new Date().toISOString();
+const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fechaCorta = iso => { const d = new Date(iso); return d.getDate() + ' ' + MESES[d.getMonth()]; };
+const diasDesde = iso => { const a = new Date(iso); a.setHours(0,0,0,0); const b = new Date(); b.setHours(0,0,0,0); return Math.round((b - a) / 864e5); };
+const haceTexto = iso => { const n = diasDesde(iso); return n === 0 ? 'hoy' : n === 1 ? 'ayer' : 'hace ' + n + ' días'; };
+const repsDefault = r => { const n = parseInt(r, 10); return isNaN(n) ? '' : n; };
+const kgx = (n, id) => (!n || isNaN(n)) ? (TIPO[id] === 'c' ? 'Corporal' : '0 kg') : (Math.round(n * 10) / 10).toString().replace('.', ',') + ' kg';
+const kg = n => (n === '' || n == null || isNaN(n)) ? '—' : (Math.round(n * 10) / 10).toString().replace('.', ',') + ' kg';
+const ls = {
+  get(k, d) { try { const v = localStorage.getItem('cosgym:' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('cosgym:' + k, JSON.stringify(v)); } catch {} },
+};
+
+// ---------- Estado ----------
+let db = null, dbOk = false;
+let sesiones = ls.get('sesiones', []);   // finalizadas, más nueva primero
+let pesos = ls.get('pesos', []);         // peso corporal
+let extrasGuardados = ls.get('extras', []);
+let actual = ls.get('actual', null);     // sesión en curso
+let vista = 'hoy';
+let elegido = null;                      // día elegido cuando la anterior quedó incompleta
+let timer = { fin: 0, id: null };
+let pasos = ls.get('pasos', {});
+let cargas = ls.get('cargas', {});     // último peso y reps que pusiste en cada ejercicio, aunque no hayas marcado la serie
+let pesoBorrador = null;
+let activAbierta = false;
+
+function ordenar() { sesiones.sort((a, b) => (b.fin || '').localeCompare(a.fin || '')); pesos.sort((a, b) => (b.fecha || '').localeCompare(a.fecha || '')); }
+
+// ---------- Guardado ----------
+let guardarActualT = null;
+function guardarActual() {
+  ls.set('actual', actual);
+  clearTimeout(guardarActualT);
+  guardarActualT = setTimeout(() => {
+    if (!dbOk) { ls.set('actualSinSubir', true); return; }
+    db.doc('estado/actual').set({ sesion: actual ? JSON.stringify(actual) : '' }).then(() => ls.set('actualSinSubir', false), () => ls.set('actualSinSubir', true));
+  }, 800);
+}
+async function guardarSesion(s) {
+  sesiones = sesiones.filter(x => x.id !== s.id); sesiones.unshift(s); ordenar(); ls.set('sesiones', sesiones);
+  const pend = ls.get('pendientes', []); if (!pend.includes(s.id)) pend.push(s.id); ls.set('pendientes', pend);
+  await subirPendientes();
+}
+async function subirPendientes() {
+  if (!dbOk) return;
+  const pend = ls.get('pendientes', []); const quedan = [];
+  for (const id of pend) {
+    const s = sesiones.find(x => x.id === id); if (!s) continue;
+    try { await db.collection('sesiones').doc(id).set(s); } catch { quedan.push(id); }
+  }
+  ls.set('pendientes', quedan);
+}
+async function guardarPeso(p) {
+  pesos = pesos.filter(x => x.id !== p.id); pesos.unshift(p); ordenar(); ls.set('pesos', pesos);
+  if (dbOk) { try { await db.collection('peso').doc(p.id).set(p); } catch {} }
+}
+let guardarPrefsT = null;
+function guardarPrefs() { ls.set('pasos', pasos); ls.set('cargas', cargas); clearTimeout(guardarPrefsT); guardarPrefsT = setTimeout(() => { if (dbOk) db.doc('estado/prefs').set({ pasos, cargas }).catch(() => {}); }, 800); }
+function recordarCarga(e) { if (!e) return; cargas[e.id] = { peso: +e.peso || 0, reps: e.reps }; guardarPrefs(); }
+async function guardarExtras() {
+  ls.set('extras', extrasGuardados);
+  if (dbOk) { try { await db.doc('estado/extras').set({ lista: extrasGuardados }); } catch {} }
+}
+
+// ---------- Lógica de rutina ----------
+function ultima() { return sesiones[0] || null; }
+function sugerencia() {
+  const u = ultima();
+  if (!u) return { dia: 1, incompleta: null };
+  const sig = u.dia % 3 + 1;
+  if (u.completa) return { dia: sig, incompleta: null };
+  const ratio = u.total ? u.hechas / u.total : 0;
+  return { dia: ratio >= 0.6 ? sig : u.dia, incompleta: u, siguiente: sig };
+}
+function ultimoRegistro(exId) {
+  for (const s of sesiones) {
+    const e = (s.ejercicios || []).find(x => x.id === exId);
+    if (e && e.series && e.series.length) return { fecha: s.fin, series: e.series };
+  }
+  return null;
+}
+function pasoDe(e) { return pasos[e.id] || PASO_POR_TIPO[e.tipo] || 5; }
+function activacionSugerida() { return ACTIVACIONES[sesiones.length % ACTIVACIONES.length]; }
+
+function nuevaSesion(dia) {
+  const r = RUTINA[dia];
+  actual = {
+    id: uid(), dia, rutina: RUTINA_VERSION, inicio: hoyISO(), activacion: [], extras: [], nota: '',
+    ejercicios: r.ejercicios.map(([id, nombre, series, reps, tipo]) => {
+      const u = ultimoRegistro(id); const uS = u ? u.series[u.series.length - 1] : null;
+      const c = cargas[id];
+      const pesoPrevio = c && c.peso ? c.peso : uS ? (+uS.peso || 0) : 0;
+      const repsIni = (c && +c.reps) || repsDefault(reps) || (uS && +uS.reps) || 12;
+      return { id, nombre, tipo, objetivo: series + ' × ' + reps, nSeries: series, peso: pesoPrevio, reps: repsIni, series: [], omitido: false, nota: '' };
+    }),
+  };
+  guardarActual(); pedirWakeLock(); render();
+  window.scrollTo({ top: 0 });
+}
+function conteo(s) {
+  let hechas = 0, total = 0;
+  for (const e of s.ejercicios) { if (e.omitido) continue; total += e.nSeries; hechas += Math.min(e.series.length, e.nSeries); }
+  return { hechas, total };
+}
+
+// ---------- Descanso ----------
+let audioCtx = null;
+function beep() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    [0, .25, .5].forEach(t => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g).connect(audioCtx.destination); o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + .15); });
+  } catch {}
+  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch {}
+}
+function iniciarDescanso(seg) {
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume && audioCtx.resume(); } catch {}
+  timer.fin = Date.now() + seg * 1000; timer.dur = seg;
+  clearInterval(timer.id); timer.id = setInterval(tick, 250); tick();
+}
+function tick() {
+  const el = $('#timer-t'); const rest = Math.max(0, Math.round((timer.fin - Date.now()) / 1000));
+  if (el) el.textContent = Math.floor(rest / 60) + ':' + String(rest % 60).padStart(2, '0');
+  const ring = $('#ring-p'); if (ring) ring.setAttribute('stroke-dashoffset', (138.2 * (1 - rest / Math.max(1, timer.dur))).toFixed(1));
+  if (rest <= 0 && timer.id) { clearInterval(timer.id); timer.id = null; beep(); renderDock(); }
+}
+let wakeLock = null;
+async function pedirWakeLock() { try { wakeLock = await navigator.wakeLock?.request('screen'); } catch {} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && actual) pedirWakeLock(); });
+
+// ---------- Dónde se guarda: planilla «Creative OS – Personal» en tu Drive, vía Apps Script ----------
+// La dirección del script y la clave se escriben una vez en el teléfono y quedan solo ahí (nunca en el código).
+const WEB = true;
+const TXT_SIN_NUBE = 'Se está guardando solo en este teléfono. Conectalo con tu Drive para no perder nada.';
+const conexion = () => ls.get('conexion', null);
+async function llamarDrive(op, extra, c = conexion()) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 25000);
+  try {
+    const r = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ clave: c.clave, op, ...extra }), signal: ctl.signal });
+    const j = await r.json(); if (!j.ok) throw new Error(j.error || 'error'); return j.r;
+  } finally { clearTimeout(t); }
+}
+async function obtenerDB() {
+  if (!conexion()) return null;
+  const doc = path => ({ set: data => llamarDrive('set', { path, data }), get: async () => { const r = await llamarDrive('get', { path }); return { exists: r != null, data: () => r }; } });
+  return { doc, collection: col => ({ get: async () => { const r = await llamarDrive('list', { col }); return { docs: r.map(d => ({ data: () => d })) }; }, doc: id => doc(col + '/' + id) }) };
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+document.documentElement.classList.add('web');
+const OBJETIVO_PESO = ''; // el repositorio es público: ningún dato de salud en el código
+
+// ---------- Íconos ----------
+const I = {
+  down: '<svg class="ic" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  minus: '<svg class="ic" viewBox="0 0 24 24"><path d="M6 12h12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+  plus: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
+  check: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  more: '<svg class="ic" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18.5" cy="12" r="1.8" fill="currentColor"/></svg>',
+  next: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  timer: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 10v3.5l2.5 2M9.5 3h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  note: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z M14 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+  skip: '<svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+};
+const DIAS_SEM = ['L','M','M','J','V','S','D'];
+// Una clave de ejecución por ejercicio (técnica estándar; no cambia la rutina).
+const CLAVE = {
+  'd1-01': 'Escápulas juntas y apoyadas. Bajá controlado.',
+  'd1-02': 'Llevá el codo hacia la cadera, sin girar el torso.',
+  'd1-03': 'Agarrate de un soporte y subí hasta el hombro, sin impulso.',
+  'd1-04': 'Codos pegados al cuerpo. Bajá lento.',
+  'd1-05': 'Mancuernas juntas y codos cerca del cuerpo.',
+  'd1-06': 'Tirá hacia la frente abriendo los codos.',
+  'd1-07': 'Espalda apoyada. Subí las rodillas sin balanceo.',
+  'd2-01': 'Escápulas atrás y bajá hasta la altura del pecho.',
+  'd2-02': 'Pecho arriba y barra al pecho, sin tirar con la espalda baja.',
+  'd2-03': 'Sentado con respaldo. Girá las palmas al subir.',
+  'd2-04': 'Brazos apoyados todo el recorrido. Sin rebotar abajo.',
+  'd2-05': 'Hombros lejos de las orejas. Codos a 90° abajo.',
+  'd2-06': 'Subí controlado y sostené un segundo arriba.',
+  'd2-07': 'Cadera pegada al banco. Bajá lento.',
+  'd3-01': 'Pecho contra el apoyo. Juntá las escápulas al final.',
+  'd3-02': 'Codos apenas flexionados. Juntá sin golpear.',
+  'd3-03': 'Core firme, sin balancear el torso.',
+  'd3-04': 'Palmas enfrentadas y codos quietos.',
+  'd3-05': 'Codos apuntando arriba. Bajá detrás de la cabeza.',
+  'd3-06': 'Recorrido completo, lento al abrir.',
+};
+// Progresión doble: si la última vez completaste todas las series con las reps objetivo y el mismo peso, sugiere subir un paso.
+// Barra de progresión: peso máximo de las últimas sesiones de este ejercicio (sin empujar a subir).
+function progresion(id) {
+  const v = []; for (const s of sesiones) { const e = (s.ejercicios || []).find(x => x.id === id); if (e && e.series && e.series.length) v.push(Math.max(...e.series.map(x => +x.peso || 0))); if (v.length >= 6) break; }
+  if (v.length < 2 || !v.some(Boolean)) return '';
+  v.reverse(); const lo = Math.min(...v), hi = Math.max(...v);
+  return `<div class="prog" role="img" aria-label="Progresión de peso: ${v.map(x => kgx(x, id)).join(', ')}">${v.map((x, k) => `<i class="${k === v.length - 1 ? 'ult' : ''}" style="height:${hi === lo ? 70 : Math.round(30 + (x - lo) / (hi - lo) * 70)}%"></i>`).join('')}</div>`;
+}
+function hojaPeso(i) {
+  const e = actual.ejercicios[i]; const rec = [];
+  for (const s of sesiones) { const x = (s.ejercicios || []).find(y => y.id === e.id); if (x) for (const z of x.series || []) { const w = +z.peso || 0; if (w && !rec.includes(w)) rec.push(w); } if (rec.length >= 5) break; }
+  const b = (d, t) => `<button class="btn btn-soft" data-act="ps" data-e="${i}" data-d="${d}">${t}</button>`;
+  hoja(`<span class="eyebrow">${esc(e.nombre)}</span><div class="peso-grande" id="ps-v">${esc(kgx(e.peso, e.id))}</div>
+    <div class="ps-grid">${b(-5, '−5')}${b(-2.5, '−2,5')}${b(-0.5, '−0,5')}${b(0.5, '+0,5')}${b(2.5, '+2,5')}${b(5, '+5')}</div>
+    ${rec.length ? `<span class="eyebrow">Usaste antes</span><div class="ps-rec">${rec.sort((a, c) => a - c).map(w => `<button class="chip-peso" data-act="ps-set" data-e="${i}" data-v="${w}">${esc(kgx(w, e.id))}</button>`).join('')}</div>` : ''}
+    <button class="btn btn-accent btn-block" data-act="ps-ok">Listo</button>`);
+}
+// Consejo del momento, en base a lo que acabás de marcar (reglas simples hasta conectar Gemini).
+function consejo(e) {
+  const objetivo = parseInt(e.objetivo.split('×')[1], 10), n = e.series.length; if (!n || e.omitido) return '';
+  const ult = e.series[n - 1], peso = +ult.peso || 0, reps = +ult.reps || 0, kg = kgx(peso, e.id);
+  if (isNaN(objetivo)) return n >= e.nSeries ? 'Listo. Anotá cuántas salieron si querés comparar la próxima.' : '';
+  if (reps < objetivo) return `Saliste ${reps} de ${objetivo}. Mantené ${kg} hasta completar las ${objetivo}.`;
+  if (n >= e.nSeries) {
+    const todas = e.series.every(x => (+x.peso || 0) === peso && (+x.reps || 0) >= objetivo);
+    if (todas && (peso || TIPO[e.id] !== 'c')) return `Completaste ${e.nSeries}×${objetivo} con ${kg}. La próxima subimos a ${kgx(Math.round((peso + pasoDe(e)) * 10) / 10, e.id)}.`;
+    return 'Ejercicio hecho. Seguí con el próximo.';
+  }
+  return `Bien. Misma carga en la serie ${n + 1}.`;
+}
+function sugerenciaCarga(e) {
+  const objetivo = parseInt(e.objetivo.split('×')[1], 10); if (isNaN(objetivo)) return null;
+  const u = ultimoRegistro(e.id); if (!u || u.series.length < e.nSeries) return null;
+  const pesoU = +u.series[0].peso || 0; if (!pesoU && TIPO[e.id] === 'c') return null;
+  if (!u.series.every(x => (+x.peso || 0) === pesoU && (+x.reps || 0) >= objetivo)) return null;
+  const nuevo = Math.round((pesoU + pasoDe(e)) * 10) / 10;
+  return (+e.peso || 0) >= nuevo ? null : nuevo;
+}
+
+// Debajo del encabezado flotante de la app de Claude en el teléfono: el marco solo tiene relleno arriba cuando corre en la app.
+if (!WEB) try {
+  const cs = getComputedStyle(document.documentElement), pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0, st = document.documentElement.style;
+  st.setProperty('--safe-top', pt + 'px'); st.setProperty('--safe-bottom', pb + 'px');
+  if (pt > 0) st.setProperty('--top-extra', '52px');
+} catch {}
+
+// ---------- Render ----------
+let animDir = '';
+function render() {
+  const app = $('#app');
+  if (vista === 'hoy' && actual) { document.querySelectorAll('.toast:not(.top)').forEach(x => x.remove()); app.innerHTML = vistaSesion(); ajustar(); scrollStrip(); }
+  else app.innerHTML = (vista === 'hoy' ? vistaInicio() : vista === 'historial' ? vistaHistorial() : vistaPeso()) + tabbar();
+  if (timer.id) tick();
+}
+const renderDock = render;
+function tabbar() {
+  const t = (v, txt) => `<button data-act="tab" data-v="${v}" ${vista === v ? 'aria-current="page"' : ''}>${txt}</button>`;
+  return `<div class="tabbar"><nav class="tabs" aria-label="Secciones">${t('hoy', actual ? 'Sesión' : 'Hoy')}${t('historial', 'Historial')}${t('peso', 'Peso')}</nav></div>`;
+}
+function avisoGuardado() {
+  return dbOk ? '' : `<div class="notice">${TXT_SIN_NUBE}${WEB ? '<button class="btn btn-accent btn-block" data-act="conectar" style="margin-top:10px;min-height:46px">Conectar con Drive</button>' : ''}</div>`;
+}
+function semanaActual() {
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const lunes = new Date(hoy); lunes.setDate(hoy.getDate() - ((hoy.getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => { const d = new Date(lunes); d.setDate(lunes.getDate() + i); return d; });
+}
+function semanaHTML() {
+  const dias = semanaActual(); const hoy = new Date().toDateString();
+  const hechos = new Set(sesiones.map(s => new Date(s.fin).toDateString()));
+  const n = dias.filter(d => hechos.has(d.toDateString())).length;
+  return `<section class="card week"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="eyebrow">Esta semana</span><span style="font-weight:800;font-variant-numeric:tabular-nums">${n} <span class="muted" style="font-weight:600">de 3</span></span></div>
+    <div class="week-days">${dias.map((d, i) => `<div class="wd ${hechos.has(d.toDateString()) ? 'on' : ''} ${d.toDateString() === hoy ? 'today' : ''}"><i>${d.getDate()}</i>${DIAS_SEM[i]}</div>`).join('')}</div></section>`;
+}
+
+function vistaInicio() {
+  const sug = sugerencia(); const u = ultima();
+  const dia = elegido || sug.dia; const r = RUTINA[dia];
+  const nSeries = r.ejercicios.reduce((t, e) => t + e[2], 0);
+  const cards = r.ejercicios.map(([id, n, s, rp], i) => { const ur = ultimoRegistro(id); const p = ur ? ur.series[ur.series.length - 1].peso : null;
+    return `<li><img src="foto/${id}.jpg" alt=""><span class="n">${esc(n)}</span><span class="m">${s}×${esc(rp.replace(' c/lado', ''))}${p ? '<br>' + esc(kgx(p, id)) : ''}</span></li>`; }).join('');
+  let accion;
+  if (sug.incompleta) {
+    const inc = sug.incompleta, otro = inc.dia === dia ? sug.siguiente : inc.dia;
+    const faltaron = inc.ejercicios.filter(e => e.omitido || e.series.length < e.nSeries).map(e => e.nombre);
+    accion = `<section class="card choice"><span class="eyebrow">La última quedó a medias</span>
+      <p>Día ${inc.dia}, ${haceTexto(inc.fin)}: ${inc.hechas} de ${inc.total} series. Quedó pendiente ${esc(faltaron.slice(0, 2).join(' y '))}${faltaron.length > 2 ? ' y ' + (faltaron.length - 2) + ' más' : ''}.</p>
+      <p class="muted" style="font-size:14px">${sug.dia === inc.dia ? 'Te faltó bastante: te conviene repetirlo.' : 'Hiciste casi todo: te conviene seguir.'}</p>
+      <div class="btns"><button class="btn btn-accent" data-act="empezar" data-dia="${dia}">${dia === inc.dia ? 'Repetir' : 'Pasar al'} Día ${dia}</button><button class="btn btn-soft" data-act="empezar" data-dia="${otro}">${otro === inc.dia ? 'Repetir' : 'Pasar al'} Día ${otro}</button></div></section>`;
+  } else accion = `<button class="btn btn-accent btn-block" data-act="empezar" data-dia="${dia}" style="min-height:60px;font-size:17px">Empezar Día ${dia} ${I.next}</button>`;
+  return `<div class="page"><section class="hero"><div class="hero-bg" style="background-image:url('foto/${r.ejercicios[0][0]}.jpg')"></div><header class="page-head"><span class="eyebrow">${u ? 'Último entrenamiento ' + haceTexto(u.fin) : 'Tu primer entrenamiento'}</span><h1>${dia === sug.dia ? 'Te toca el Día ' + dia : 'Día ' + dia}</h1><div class="sub">${r.ejercicios.length} ejercicios · ${nSeries} series</div></header>
+  <div class="dias" role="radiogroup" aria-label="Elegí el día">${[1, 2, 3].map(d => `<button class="dia-b ${d === dia ? 'on' : ''}" role="radio" aria-checked="${d === dia}" data-act="elegir-dia" data-dia="${d}"><b>Día ${d}</b><small>${d === sug.dia ? 'te toca' : RUTINA[d].ejercicios.length + ' ejercicios'}</small></button>`).join('')}</div>
+  ${accion}</section>
+  <div class="stack">${WEB && !dbOk ? avisoGuardado() : ''}
+  <ul class="card ex-list" aria-label="Ejercicios de hoy">${cards}</ul>
+  ${semanaHTML()}${WEB ? '' : avisoGuardado()}</div></div>`;
+}
+
+// ---------- Sesión ----------
+function pos() { return actual.pos ?? -1; }
+function exDone(e) { return e.omitido || e.series.length >= e.nSeries; }
+function vistaSesion() {
+  const s = actual, p = pos(), n = s.ejercicios.length;
+  const actHecha = s.activacion.length || s.extras.length;
+  const { hechas, total } = conteo(s), pct = total ? Math.round(hechas / total * 100) : 0;
+  let acc = 0; const marcas = [], ef = s.ejercicios.filter(e => !e.omitido); let curIni = -1, curFin = -1;
+  ef.forEach(e => { const a = acc; acc += e.nSeries; if (e === s.ejercicios[p]) { curIni = a; curFin = acc; } if (acc < total) marcas.push(acc); });
+  const tramos = `<span class="dp-fill" style="width:${pct}%"></span>${marcas.map(m => `<span class="dp-tick" style="left:${(m / total * 100).toFixed(2)}%"></span>`).join('')}${curIni >= 0 ? `<span class="dp-cur" style="left:${(curIni / total * 100).toFixed(2)}%;width:${((curFin - curIni) / total * 100).toFixed(2)}%"></span>` : ''}`;
+  const segs = `<button class="segs dprog" data-act="lista" aria-label="Progreso del día: ${hechas} de ${total} series. Ver ejercicios"><span class="dp-bar">${tramos}</span><span class="dp-txt"><b>${hechas}</b> de ${total} series</span></button>`;
+  const top = `<header class="s-top"><button class="pill" data-act="lista" aria-label="Ver todos los ejercicios"><b>Día ${s.dia}</b><span>${p === -1 ? 'Activación' : `Ejercicio ${p + 1} de ${n}`}${I.down}</span></button><div class="pct" aria-hidden="true"><b>${pct}</b><small>%</small></div><button class="round" data-act="menu" aria-label="Opciones">${I.more}</button></header>`;
+  if (p === -1) return `<div class="sess modo-act">${top}${segs}<main class="stage ${animDir}" id="stage">${etapaActivacion()}</main><section class="dock">${barra()}</section></div>`;
+  const e = s.ejercicios[p];
+  const cue = CLAVE[e.id] ? `<span class="cue-t">${esc(CLAVE[e.id])}</span>` : '';
+  const hero = `<figure class="media hm ${animDir}" id="stage"><div class="hm-bg" style="background-image:url('foto/${e.id}.jpg')"></div><img class="hm-img" src="foto/${e.id}.jpg" alt="${esc(e.nombre)}"><div class="hm-shade"></div>${top}${segs}${e.omitido ? '<span class="skipped-lbl">Omitido</span>' : ''}<figcaption class="hm-cap"><h2>${esc(e.nombre)}</h2><p><span class="target">${esc(e.objetivo.replace(' c/lado', ''))}${e.objetivo.includes('c/lado') ? ' · c/lado' : ''}</span>${cue}</p></figcaption></figure>`;
+  return `<div class="sess modo-ex">${hero}<section class="dock ${animDir ? 'entra' : ''}">${etapaEjercicio(p)}${barra()}</section></div>`;
+}
+function etapaActivacion() {
+  const s = actual, r = RUTINA[s.dia], sug = activacionSugerida();
+  const ops = [...(r.fija ? [r.fija] : []), ...ACTIVACIONES, ...extrasGuardados.filter(x => !ACTIVACIONES.includes(x) && x !== r.fija && !s.extras.includes(x))];
+  for (const x of s.activacion) if (!ops.includes(x) && !s.extras.includes(x)) ops.push(x);
+  const items = ops.map(o => `<button class="act ${s.activacion.includes(o) ? 'on' : ''}" data-act="activ" data-v="${esc(o)}" aria-pressed="${s.activacion.includes(o)}">${esc(o)}${o === r.fija ? '<small>de tu rutina</small>' : o === sug ? '<small>sugerida hoy</small>' : ''}</button>`).join('')
+    + s.extras.map((x, i) => `<button class="act on extra" data-act="quitar-extra" data-i="${i}" aria-label="Quitar ${esc(x)}">${esc(x)}<small>agregado hoy · tocá para quitar</small></button>`).join('');
+  return `${conteo(s).hechas === 0 ? diasHTML() : ''}<div class="act-head"><h2>Activación</h2><p>Marcá lo que hiciste.</p></div>
+    <div class="act-grid">${items}</div>
+    <form class="add" data-act="add-extra"><input id="extra-in" placeholder="Otra activación o ejercicio" enterkeyhint="done" autocomplete="off"><button class="btn btn-soft" type="submit" aria-label="Agregar">${I.plus}</button></form>`;
+}
+// El número grande y la unidad chica, así «11,5 kg» entra en pantallas angostas.
+const pesoHTML = (n, id) => { const t = kgx(n, id); return t.endsWith(' kg') ? esc(t.slice(0, -3)) + '<small> kg</small>' : esc(t); };
+function etapaEjercicio(i) {
+  const e = actual.ejercicios[i]; const u = ultimoRegistro(e.id);
+  const last = u ? `Última vez <b>${u.series.map(x => esc(kgx(x.peso, e.id).replace(' kg', '')) + '×' + esc(x.reps || '?')).join(' · ')}</b>` : '';
+  const sets = Array.from({ length: e.nSeries }, (_, k) => { const d = e.series[k];
+    return d ? `<button class="set done" data-act="set" data-e="${i}" data-k="${k}" aria-label="Serie ${k + 1} hecha, ${esc(kgx(d.peso, e.id))} por ${esc(d.reps)}. Tocá para desmarcar">${I.check}<span>${(!d.peso && TIPO[e.id] === 'c') ? esc(d.reps) + ' rep' : esc(kgx(d.peso, e.id).replace(' kg', '')) + '×' + esc(d.reps)}</span></button>`
+      : `<button class="set ${k === e.series.length && !e.omitido ? 'next' : 'd' + Math.min(2, k - e.series.length)}" data-act="set" data-e="${i}" data-k="${k}" aria-label="Marcar serie ${k + 1}"><b>${k + 1}</b></button>`; }).join('');
+  const sinPeso = !(+e.peso) && TIPO[e.id] !== 'c', prog = progresion(e.id);
+  const info = (last || prog || e.omitido || e.nota) ? `<div class="last-row"><div class="last">${last}</div>${prog}${e.omitido ? `<button class="chip-on" data-act="omitir" data-e="${i}">Omitido · deshacer</button>` : ''}${e.nota && !e.omitido ? `<button class="chip-on" data-act="nota" data-e="${i}">${I.note}Nota</button>` : ''}</div>` : '';
+  return `${info}<div class="ctrls carga">
+      <div class="stepper big"><button data-act="peso" data-e="${i}" data-d="-1" aria-label="Menos peso">${I.minus}</button><button class="mid" data-act="peso-hoja" data-e="${i}" aria-label="Elegir el peso"><span class="val ${sinPeso ? 'vacio' : (!(+e.peso) ? 'corp' : '')}" id="peso-${i}">${sinPeso ? 'Elegir' : pesoHTML(e.peso, e.id)}</span><span class="lbl">peso</span></button><button data-act="peso" data-e="${i}" data-d="1" aria-label="Más peso">${I.plus}</button></div>
+      <div class="stepper"><button data-act="reps" data-e="${i}" data-d="-1" aria-label="Menos repeticiones">${I.minus}</button><div class="mid"><span class="val" id="reps-${i}">${esc(e.reps)}</span><span class="lbl">rep</span></div><button data-act="reps" data-e="${i}" data-d="1" aria-label="Más repeticiones">${I.plus}</button></div>
+    </div>
+    <div class="sets track"><span class="tr-l">Series</span><div class="tr-c">${sets}</div><span class="tr-n"><b>${Math.min(e.series.length, e.nSeries)}</b>/${e.nSeries}</span></div>`;
+}
+function barra() {
+  const p = pos(), n = actual.ejercicios.length, corriendo = timer.id && timer.fin > Date.now();
+  const listo = p === -1 || exDone(actual.ejercicios[p]);
+  const reloj = `<button class="timer-c" data-act="t-stop" role="timer" aria-label="Descanso en curso. Tocá para terminarlo"><svg class="ring" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22" stroke="rgba(246,246,243,.18)"/><circle id="ring-p" cx="26" cy="26" r="22" stroke="#d4f55a" stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="0" transform="rotate(-90 26 26)"/></svg><span id="timer-t">1:30</span></button>`;
+  if (p === -1) return `<footer class="bar grid3">${corriendo ? reloj : `<button class="btn btn-soft" data-act="ir" data-p="0">Saltear</button>`}<button class="btn btn-accent span2" data-act="ir" data-p="0">Empezar ${I.next}</button></footer>`;
+  const e = actual.ejercicios[p], k = e.series.length;
+  const izq = corriendo ? reloj : `<button class="btn btn-soft sq" data-act="t-start" aria-label="Empezar descanso">${I.timer}</button>`;
+  let mid, der = '';
+  if (!listo) {
+    mid = `<button class="btn btn-accent principal" data-act="set" data-e="${p}" data-k="${k}">${I.check}Serie ${k + 1} lista</button>`;
+    if (p < n - 1) der = `<button class="btn btn-soft sq" data-act="ir" data-p="${p + 1}" aria-label="Pasar al siguiente ejercicio">${I.next}</button>`;
+  } else if (p === n - 1) mid = `<button class="btn btn-accent principal" data-act="finalizar">Terminar sesión</button>`;
+  else mid = `<button class="btn btn-accent principal" data-act="ir" data-p="${p + 1}">Siguiente ejercicio ${I.next}</button>`;
+  return `<footer class="bar trio ${der ? '' : 'duo'}">${izq}${mid}${der}</footer>`;
+}
+// Achica por pasos lo accesorio hasta que la sesión entra en la pantalla y la foto tiene buen tamaño.
+function ajustar() {
+  const se = $('.sess'); if (!se) return;
+  const mal = () => { const m = se.querySelector('.media'); return se.scrollHeight > se.clientHeight + 1 || (m && m.getBoundingClientRect().height < 150); };
+  for (const t of ['t1', 't2', 't3']) { if (!mal()) break; se.classList.add(t); }
+  encuadrar();
+}
+// Pone el número y la indicación sobre la foto (no sobre el fondo gris cuando la foto no llena el recuadro).
+function encuadrar() {
+  const m = $('.media'), img = m && m.querySelector('img'); if (!img) return;
+  if (!img.complete || !img.naturalWidth) { img.addEventListener('load', encuadrar, { once: true }); return; }
+  if (img.classList.contains('hm-img')) { // ajustar la caja al tamaño real de la foto, así el fundido cae sobre la foto y no sobre aire
+    img.style.left = img.style.top = img.style.width = img.style.height = '';
+    const fr = m.getBoundingClientRect(), br = img.getBoundingClientRect(), k = img.naturalWidth / img.naturalHeight;
+    let w = br.width, h = w / k; if (h > br.height) { h = br.height; w = h * k; }
+    img.style.left = (br.left - fr.left + (br.width - w) / 2) + 'px'; img.style.top = (br.top - fr.top + (br.height - h) / 2) + 'px';
+    img.style.width = w + 'px'; img.style.height = h + 'px';
+  }
+  const mr = m.getBoundingClientRect(), ir = img.getBoundingClientRect();
+  const l = ir.left - mr.left, t = ir.top - mr.top, r = mr.right - ir.right, b = mr.bottom - ir.bottom;
+  const badge = m.querySelector('.badge'), cue = m.querySelector('.cue'), sk = m.querySelector('.skipped-lbl');
+  if (badge) { badge.style.left = l + 10 + 'px'; badge.style.top = t + 10 + 'px'; }
+  if (sk) { sk.style.right = r + 10 + 'px'; sk.style.top = t + 10 + 'px'; }
+  if (cue) cue.style.display = ir.height < 190 ? 'none' : '';
+  if (cue) { const w = ir.width < 260; cue.style.left = (w ? 10 : l + 10) + 'px'; cue.style.right = (w ? 10 : r + 10) + 'px'; cue.style.bottom = b + 10 + 'px'; }
+}
+function scrollStrip() { const s = $('#strip'), c = s && s.querySelector('.cur'); if (s && c) s.scrollLeft = c.offsetLeft - s.clientWidth / 2 + c.clientWidth / 2; }
+function ir(p) {
+  const n = actual.ejercicios.length; p = Math.max(-1, Math.min(n - 1, p));
+  if (p === pos()) return;
+  animDir = p > pos() ? 'slide-l' : 'slide-r'; actual.pos = p; guardarActual(); render(); animDir = '';
+}
+
+// ---------- Historial y peso ----------
+function sparkline(vals) {
+  if (vals.length < 2 || !vals.some(v => v)) return '';
+  const lo = Math.min(...vals), hi = Math.max(...vals), W = 72, H = 24, X = i => 3 + i * (W - 6) / (vals.length - 1), Y = v => hi === lo ? H / 2 : H - 4 - (v - lo) / (hi - lo) * (H - 8);
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${vals.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('')}" fill="none" stroke="#141512" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${X(vals.length - 1).toFixed(1)}" cy="${Y(vals.at(-1)).toFixed(1)}" r="3.2" fill="#c3e640" stroke="#141512" stroke-width="1.2"/></svg>`;
+}
+function vistaHistorial() {
+  const ahora = new Date(), lunes = semanaActual()[0];
+  const semana = sesiones.filter(s => new Date(s.fin) >= lunes).length;
+  const mes = sesiones.filter(s => { const d = new Date(s.fin); return d.getMonth() === ahora.getMonth() && d.getFullYear() === ahora.getFullYear(); }).length;
+  const u = ultima();
+  const filas = sesiones.slice(0, 40).map(s => `<div class="li"><div class="l"><div style="font-weight:700">Día ${s.dia} <span class="muted" style="font-weight:500">· ${fechaCorta(s.fin)}</span></div>${s.nota ? '<div class="muted" style="font-size:13px;margin-top:2px">' + esc(s.nota) + '</div>' : ''}</div><div class="r"><div>${s.hechas}/${s.total}</div><span class="tag ${s.completa ? 'ok' : 'warn'}">${s.completa ? 'completa' : 'incompleta'}</span></div></div>`).join('') || '<p class="muted" style="margin:14px 0">Todavía no hay sesiones guardadas.</p>';
+  const cargas = [1, 2, 3].map(d => `<section class="card"><div class="list"><div class="li" style="padding-bottom:8px"><span class="eyebrow">Día ${d}</span><span class="muted" style="font-size:12px">carga máxima</span></div>${RUTINA[d].ejercicios.map(([id, n]) => {
+    const pts = []; for (const s of sesiones) { const e = (s.ejercicios || []).find(x => x.id === id); if (e && e.series.length) pts.push(Math.max(...e.series.map(x => +x.peso || 0))); if (pts.length >= 10) break; }
+    pts.reverse(); const lastV = pts.at(-1);
+    return `<div class="li"><span class="l" style="font-size:14px">${esc(n)}</span><span class="r" style="display:flex;align-items:center;gap:10px">${sparkline(pts)}<b style="color:var(--fg);min-width:52px;text-align:right">${pts.length ? esc(kgx(lastV, id)) : '—'}</b></span></div>`; }).join('')}</div></section>`).join('');
+  return `<div class="page"><header class="page-head"><span class="eyebrow">${u ? 'Último entrenamiento ' + haceTexto(u.fin) : 'Todavía sin sesiones'}</span><h1>Historial</h1></header>
+  <div class="stack"><div class="stats"><div class="card stat"><b>${semana}</b><span>esta semana</span></div><div class="card stat"><b>${mes}</b><span>este mes</span></div><div class="card stat"><b>${sesiones.length}</b><span>en total</span></div></div>
+  ${semanaHTML()}
+  <div class="section-title"><h2>Sesiones</h2></div><section class="card"><div class="list">${filas}</div></section>
+  <div class="section-title"><h2>Evolución de cargas</h2></div>${cargas}${avisoGuardado()}</div></div>`;
+}
+function vistaPeso() {
+  const ult = pesos[0]; if (pesoBorrador == null) pesoBorrador = ult ? ult.kg : 68;
+  const pts = pesos.slice(0, 40).reverse();
+  let graf = '';
+  if (pts.length >= 2) {
+    const vs = pts.map(p => p.kg), lo = Math.min(...vs, 74) - .5, hi = Math.max(...vs, 75) + .5, W = 340, H = 150, L = 30;
+    const X = i => L + i * (W - L - 12) / (pts.length - 1), Y = v => H - 22 - (v - lo) / (hi - lo) * (H - 40);
+    graf = `<section class="card" style="padding:14px"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Evolución del peso corporal">
+      <rect x="${L}" y="${Y(75).toFixed(1)}" width="${W - L - 12}" height="${(Y(74) - Y(75)).toFixed(1)}" fill="#d4f55a" opacity=".35"/>
+      <text x="${L - 6}" y="${(Y(74.5) + 4).toFixed(1)}" font-size="10" text-anchor="end" fill="#55700a" font-weight="700">74–75</text>
+      <path d="${pts.map((p, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(p.kg).toFixed(1)).join('')}" fill="none" stroke="#141512" stroke-width="2.5" stroke-linejoin="round"/>
+      ${pts.map((p, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.kg).toFixed(1)}" r="${i === pts.length - 1 ? 5 : 2.8}" fill="${i === pts.length - 1 ? '#c3e640' : '#141512'}" stroke="#141512" stroke-width="${i === pts.length - 1 ? 1.5 : 0}"/>`).join('')}
+      <text x="${L}" y="${H - 4}" font-size="11" fill="rgba(20,21,18,.55)">${fechaCorta(pts[0].fecha)}</text><text x="${W - 12}" y="${H - 4}" font-size="11" text-anchor="end" fill="rgba(20,21,18,.55)">${fechaCorta(pts.at(-1).fecha)}</text></svg></section>`;
+  }
+  const filas = pesos.slice(0, 20).map((p, i) => { const prev = pesos[i + 1]; const dif = prev ? Math.round((p.kg - prev.kg) * 10) / 10 : null;
+    return `<div class="li"><span>${fechaCorta(p.fecha)}</span><span class="r"><b style="color:var(--fg)">${kg(p.kg)}</b>${dif ? ` <span class="muted" style="font-size:13px">${dif > 0 ? '+' : ''}${String(dif).replace('.', ',')}</span>` : ''}</span></div>`; }).join('') || '<p class="muted" style="margin:14px 0">Todavía no anotaste tu peso.</p>';
+  return `<div class="page"><header class="page-head"><span class="eyebrow">Peso corporal</span><h1>${ult ? kg(ult.kg) : 'Sin registro'}</h1><div class="sub">${ult ? 'Último registro ' + fechaCorta(ult.fecha) + ' · ' : ''}${OBJETIVO_PESO ? 'objetivo ' + OBJETIVO_PESO : ''}</div></header>
+  <div class="stack"><section class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px"><span class="eyebrow">Me pesé hoy</span>
+    <div class="stepper"><button data-act="pc" data-d="-0.5" aria-label="Menos medio kilo" style="font-weight:800">−½</button><button data-act="pc" data-d="-0.1" aria-label="Menos 100 gramos">${I.minus}</button><div class="mid"><span class="val" id="pc-val">${esc(kg(pesoBorrador))}</span></div><button data-act="pc" data-d="0.1" aria-label="Más 100 gramos">${I.plus}</button><button data-act="pc" data-d="0.5" aria-label="Más medio kilo" style="font-weight:800">+½</button></div>
+    <button class="btn btn-accent btn-block" data-act="pc-guardar" id="pc-btn">Guardar ${esc(kg(pesoBorrador))}</button></section>
+  ${graf}<section class="card"><div class="list">${filas}</div></section>${avisoGuardado()}</div></div>`;
+}
+
+// ---------- Hojas ----------
+function hoja(html) { $('#layer').innerHTML = `<div class="sheet-bg" data-act="cerrar-hoja"><div class="sheet" role="dialog"><div class="grab"></div>${html}</div></div>`; }
+function cerrarHoja() { $('#layer').innerHTML = ''; }
+function hojaLista() {
+  const s = actual, p = pos();
+  const fila = (k, img, nombre, estado, cls) => `<button class="lista-item ${k === p ? 'cur' : ''}" data-act="ir-lista" data-p="${k}">${img}<span class="n">${esc(nombre)}</span><span class="st ${cls}">${estado}</span></button>`;
+  const act = fila(-1, '<span class="li-act">ACT</span>', 'Activación', (s.activacion.length || s.extras.length) ? I.check : '', 'ok');
+  hoja(`<h3>Día ${s.dia}</h3>${act}${s.ejercicios.map((e, k) => fila(k, `<img src="foto/${e.id}.jpg" alt="">`, e.nombre, e.omitido ? 'omitido' : exDone(e) ? I.check : e.series.length ? `${e.series.length}/${e.nSeries}` : '', e.omitido ? 'skip' : exDone(e) ? 'ok' : '')).join('')}
+    <button class="btn btn-soft btn-block" data-act="cerrar-hoja-btn">Volver</button>`);
+  const c = $('.lista-item.cur'); if (c) c.scrollIntoView({ block: 'center' });
+}
+// Cambiar de día mientras no haya series marcadas (se conserva lo marcado en la activación).
+const diasHTML = () => `<div class="dias" role="radiogroup" aria-label="Día de hoy">${[1, 2, 3].map(d => `<button class="dia-b ${d === actual.dia ? 'on' : ''}" role="radio" aria-checked="${d === actual.dia}" data-act="cambiar-dia" data-dia="${d}"><b>Día ${d}</b><small>${RUTINA[d].ejercicios.length} ejercicios</small></button>`).join('')}</div>`;
+function hojaConexion() {
+  const c = conexion() || {};
+  hoja(`<h3>Conectar con tu Drive</h3>
+    <p class="muted" style="margin:0 0 4px;font-size:14px">Pegá la dirección del Apps Script y la clave que pusiste en el script. Se guardan solo en este teléfono.</p>
+    <label class="eyebrow" for="cx-url">Dirección del script</label><input id="cx-url" class="campo" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(c.url || '')}">
+    <label class="eyebrow" for="cx-clave">Clave</label><input id="cx-clave" class="campo" type="password" autocomplete="off" value="${esc(c.clave || '')}">
+    <p id="cx-msg" class="muted" style="min-height:20px;margin:0;font-size:14px"></p>
+    <button class="btn btn-accent btn-block" data-act="cx-ok">Probar y guardar</button>
+    <button class="btn btn-soft btn-block" data-act="cerrar-hoja-btn">Cancelar</button>`);
+}
+function hojaMenu() {
+  const { hechas, total } = conteo(actual);
+  const p = pos(), e = p >= 0 ? actual.ejercicios[p] : null;
+  const exItems = e ? `<span class="eyebrow" style="margin-top:4px">${esc(e.nombre)}</span>
+    <button class="menu-item" data-act="omitir" data-e="${p}">${I.skip}${e.omitido ? 'Deshacer omitir' : 'Omitir este ejercicio'}</button>
+    <button class="menu-item" data-act="nota" data-e="${p}">${I.note}${e.nota ? 'Ver o cambiar la nota' : 'Agregar una nota'}</button>
+    ${TIPO[e.id] !== 'c' || e.peso ? `<button class="menu-item" data-act="paso" data-e="${p}">${I.plus}El peso sube de a ${esc(String(pasoDe(e)).replace('.', ','))} kg · cambiar</button>` : ''}
+    <span class="eyebrow" style="margin-top:10px">Sesión · ${hechas} de ${total} series</span>` : `<p>${hechas} de ${total} series</p>`;
+  hoja(`<h3>Día ${actual.dia}</h3>${exItems}
+    ${hechas === 0 ? `<span class="eyebrow" style="margin-top:6px">Cambiar de día</span>${diasHTML()}` : ''}
+    ${WEB ? `<button class="menu-item" data-act="conectar">${I.note}${dbOk ? 'Conexión con Drive' : 'Conectar con Drive'}</button>` : ''}
+    <button class="menu-item" data-act="finalizar">${I.check}Terminar y guardar</button>
+    <button class="menu-item danger" data-act="descartar">${I.skip}Descartar la sesión</button>
+    <button class="btn btn-soft btn-block" data-act="cerrar-hoja-btn">Volver</button>`);
+}
+function hojaFinal() {
+  const { hechas, total } = conteo(actual);
+  const faltan = actual.ejercicios.filter(e => e.omitido || e.series.length < e.nSeries).map(e => e.nombre);
+  hoja(`<span class="eyebrow">Día ${actual.dia}</span><h3>${hechas} de ${total} series</h3>
+    <p>${faltan.length ? 'Queda incompleta. Quedó pendiente ' + esc(faltan.slice(0, 2).join(' y ')) + (faltan.length > 2 ? ' y ' + (faltan.length - 2) + ' más' : '') + '. La próxima vez te propongo si repetir o seguir.' : 'Sesión completa. La próxima te toca el Día ' + (actual.dia % 3 + 1) + '.'}</p>
+    <textarea class="note" id="nota-gral" placeholder="¿Cómo te sentiste? (opcional)">${esc(actual.nota)}</textarea>
+    <button class="btn btn-accent btn-block" data-act="guardar">Guardar sesión</button>
+    <button class="btn btn-soft btn-block" data-act="cerrar-hoja-btn">Seguir entrenando</button>`);
+}
+function hojaDescartar() {
+  hoja(`<h3>¿Descartar la sesión?</h3><p>No se guarda nada y la rotación no avanza.</p>
+    <button class="btn btn-soft btn-block" data-act="descartar-ok" style="color:var(--danger)">Descartar</button>
+    <button class="btn btn-ink btn-block" data-act="cerrar-hoja-btn">Volver</button>`);
+}
+function hojaNota(i) {
+  const e = actual.ejercicios[i];
+  hoja(`<span class="eyebrow">Nota</span><h3>${esc(e.nombre)}</h3>
+    <textarea class="note" id="nota-ex" data-e="${i}" placeholder="Dificultad, molestias, ejecución…">${esc(e.nota)}</textarea>
+    <button class="btn btn-accent btn-block" data-act="nota-ok" data-e="${i}">Guardar nota</button>`);
+  setTimeout(() => { try { $('#nota-ex').focus(); } catch {} }, 250);
+}
+function toast(t) { document.querySelectorAll('.toast').forEach(x => x.remove()); const el = document.createElement('div'); el.className = 'toast' + ($('.sess') ? ' top' : ''); el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2000); }
+
+// ---------- Eventos ----------
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, i = +b.dataset.e;
+  if (a === 'cerrar-hoja' && ev.target !== b) return;
+  if (['add-extra'].includes(a)) return;
+  if (a === 'tab') { cerrarHoja(); document.querySelectorAll('.toast').forEach(x => x.remove()); vista = b.dataset.v; render(); window.scrollTo({ top: 0 }); }
+  else if (a === 'elegir-dia') { elegido = +b.dataset.dia; render(); }
+  else if (a === 'empezar') { elegido = null; nuevaSesion(+b.dataset.dia); }
+  else if (a === 'ir') { ir(+b.dataset.p); }
+  else if (a === 'menu') hojaMenu();
+  else if (a === 'lista') hojaLista();
+  else if (a === 'ir-lista') { cerrarHoja(); ir(+b.dataset.p); }
+  else if (a === 'activ') { const v = b.dataset.v, L = actual.activacion, k = L.indexOf(v); k >= 0 ? L.splice(k, 1) : L.push(v); guardarActual(); const y = $('.act-grid')?.scrollTop; render(); if ($('.act-grid')) $('.act-grid').scrollTop = y || 0; }
+  else if (a === 'quitar-extra') { actual.extras.splice(+b.dataset.i, 1); guardarActual(); render(); }
+  else if (a === 'peso' || a === 'reps') {
+    const e = actual.ejercicios[i], paso = a === 'peso' ? pasoDe(e) : 1;
+    e[a] = Math.max(0, Math.round(((parseFloat(e[a]) || 0) + paso * +b.dataset.d) * 10) / 10);
+    const el = $('#' + a + '-' + i); if (a === 'peso') { el.innerHTML = pesoHTML(e[a], e.id); el.classList.toggle('corp', !(+e[a])); } else el.textContent = e[a]; el.classList.remove('vacio'); guardarActual(); recordarCarga(e);
+  }
+  else if (a === 'paso') {
+    const e = actual.ejercicios[i], k = PASOS.indexOf(pasoDe(e)); pasos[e.id] = PASOS[(k + 1) % PASOS.length]; guardarPrefs();
+    hojaMenu(); toast('El peso sube de a ' + String(pasos[e.id]).replace('.', ',') + ' kg');
+  }
+  else if (a === 'set') {
+    const e = actual.ejercicios[i], k = +b.dataset.k;
+    if (e.series[k]) e.series.splice(k);
+    else {
+      if (e.omitido) e.omitido = false;
+      while (e.series.length <= k) e.series.push({ peso: e.peso, reps: e.reps, t: hoyISO() }); recordarCarga(e);
+      const c = conteo(actual);
+      if (c.hechas >= c.total) { clearInterval(timer.id); timer.id = null; toast('Hiciste todas las series'); }
+      else iniciarDescanso(DESCANSO);
+      try { navigator.vibrate && navigator.vibrate(30); } catch {}
+    }
+    guardarActual(); render();
+  }
+  else if (a === 'peso-hoja') hojaPeso(i);
+  else if (a === 'ps' || a === 'ps-set') { const e = actual.ejercicios[i]; e.peso = Math.max(0, Math.round((a === 'ps' ? (+e.peso || 0) + +b.dataset.d : +b.dataset.v) * 10) / 10); $('#ps-v').textContent = kgx(e.peso, e.id); guardarActual(); recordarCarga(e); }
+  else if (a === 'ps-ok') { cerrarHoja(); render(); }
+  else if (a === 'sug') { const e = actual.ejercicios[i]; e.peso = +b.dataset.v; guardarActual(); render(); toast('Peso ajustado a ' + kgx(e.peso, e.id)); }
+  else if (a === 'omitir') { const e = actual.ejercicios[i]; e.omitido = !e.omitido; guardarActual(); cerrarHoja(); render(); }
+  else if (a === 'nota') hojaNota(i);
+  else if (a === 'nota-ok') { actual.ejercicios[i].nota = ($('#nota-ex').value || '').trim().slice(0, 500); guardarActual(); cerrarHoja(); render(); }
+  else if (a === 't-start') { iniciarDescanso(DESCANSO); render(); }
+  else if (a === 't') { timer.fin += +b.dataset.d * 1000; timer.dur += +b.dataset.d; tick(); }
+  else if (a === 't-stop') { clearInterval(timer.id); timer.id = null; render(); }
+  else if (a === 'finalizar') hojaFinal();
+  else if (a === 'descartar') hojaDescartar();
+  else if (a === 'conectar') hojaConexion();
+  else if (a === 'cx-ok') {
+    const c = { url: $('#cx-url').value.trim(), clave: $('#cx-clave').value.trim() }, m = $('#cx-msg');
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(c.url)) { m.textContent = 'La dirección tiene que terminar en /exec.'; return; }
+    m.textContent = 'Probando…'; b.disabled = true;
+    llamarDrive('ping', {}, c).then(() => { ls.set('conexion', c); cerrarHoja(); toast('Conectado con tu Drive'); cargarNube(); })
+      .catch(e => { b.disabled = false; m.textContent = e.message === 'clave' ? 'La clave no coincide con la del script.' : 'No pude conectar. Revisá la dirección y que el script esté publicado para «Cualquier persona».'; });
+  }
+  else if (a === 'cambiar-dia') { const d = +b.dataset.dia; if (d === actual.dia || conteo(actual).hechas) { cerrarHoja(); return; } const { activacion, extras } = actual, pv = pos(); cerrarHoja(); nuevaSesion(d); actual.activacion = activacion; actual.extras = extras; if (pv >= 0) actual.pos = 0; guardarActual(); render(); toast('Cambiaste al Día ' + d); }
+  else if (a === 'cerrar-hoja' || a === 'cerrar-hoja-btn') { const habia = $('#ps-v'); cerrarHoja(); if (habia) render(); }
+  else if (a === 'descartar-ok') { actual = null; guardarActual(); cerrarHoja(); clearInterval(timer.id); timer.id = null; render(); }
+  else if (a === 'pc') { pesoBorrador = Math.max(30, Math.round((pesoBorrador + +b.dataset.d) * 10) / 10); $('#pc-val').textContent = kg(pesoBorrador); $('#pc-btn').textContent = 'Guardar ' + kg(pesoBorrador); }
+  else if (a === 'pc-guardar') {
+    const hoy = new Date().toDateString(), previo = pesos.find(p => new Date(p.fecha).toDateString() === hoy);
+    await guardarPeso({ id: previo ? previo.id : uid(), fecha: hoyISO(), kg: pesoBorrador }); render(); toast(previo ? 'Peso de hoy actualizado' : 'Peso guardado');
+  }
+  else if (a === 'guardar') {
+    actual.nota = ($('#nota-gral').value || '').trim().slice(0, 500);
+    const { hechas, total } = conteo(actual);
+    const s = { ...actual, fin: hoyISO(), hechas, total, completa: total > 0 && hechas >= total && !actual.ejercicios.some(e => e.omitido) };
+    delete s.pos;
+    s.ejercicios = s.ejercicios.map(e => ({ id: e.id, nombre: e.nombre, objetivo: e.objetivo, nSeries: e.nSeries, series: e.series, omitido: e.omitido, nota: e.nota }));
+    actual = null; guardarActual(); cerrarHoja(); clearInterval(timer.id); timer.id = null;
+    try { wakeLock && wakeLock.release(); } catch {}
+    await guardarSesion(s); vista = 'hoy'; render(); window.scrollTo({ top: 0 });
+    toast(dbOk ? 'Sesión guardada' : 'Guardada en este teléfono');
+  }
+});
+document.addEventListener('submit', ev => {
+  ev.preventDefault();
+  if (ev.target.dataset.act === 'add-extra') {
+    const inp = $('#extra-in'), v = (inp.value || '').trim().slice(0, 60); if (!v) return;
+    actual.extras.push(v); if (!extrasGuardados.includes(v) && !ACTIVACIONES.includes(v)) { extrasGuardados.push(v); extrasGuardados = extrasGuardados.slice(-10); guardarExtras(); }
+    guardarActual(); inp.blur(); render();
+  }
+});
+// Deslizar entre ejercicios
+let tx = null, ty = null;
+document.addEventListener('touchstart', e => { if (!e.target.closest('#stage') || e.target.closest('.act-grid,input,textarea')) { tx = null; return; } tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+document.addEventListener('touchend', e => { if (tx == null || !actual) return; const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null; if (Math.abs(dx) > 60 && Math.abs(dy) < 50) ir(pos() + (dx < 0 ? 1 : -1)); }, { passive: true });
+window.addEventListener('online', subirPendientes);
+window.addEventListener('resize', () => { if (actual && vista === 'hoy') { const se = $('.sess'); if (se) se.classList.remove('t1', 't2', 't3'); ajustar(); scrollStrip(); } });
+
+// ---------- Arranque ----------
+ordenar(); render(); cargarNube();
+async function cargarNube() {
+  try {
+    db = await obtenerDB();
+    if (!db) return;
+    const timeout = new Promise((_, r) => setTimeout(() => r(new Error('timeout')), 10000));
+    const [ss, ps, ex, ac, pr] = await Promise.race([Promise.all([
+      db.collection('sesiones').get(), db.collection('peso').get(), db.doc('estado/extras').get(), db.doc('estado/actual').get(), db.doc('estado/prefs').get(),
+    ]), timeout]);
+    dbOk = true;
+    const remotas = ss.docs.map(d => d.data()), ids = new Set(remotas.map(s => s.id));
+    sesiones = [...remotas, ...sesiones.filter(s => !ids.has(s.id))];
+    const pids = new Set(ps.docs.map(d => d.data().id));
+    pesos = [...ps.docs.map(d => d.data()), ...pesos.filter(p => !pids.has(p.id))];
+    if (pr.exists && pr.data().pasos) { pasos = { ...pr.data().pasos, ...pasos }; ls.set('pasos', pasos); }
+    if (pr.exists && pr.data().cargas) { cargas = { ...pr.data().cargas, ...cargas }; ls.set('cargas', cargas); }
+    if (ex.exists) extrasGuardados = ex.data().lista || extrasGuardados;
+    if (ac.exists && ac.data().sesion) {
+      let rem = null; try { rem = JSON.parse(ac.data().sesion); } catch {}
+      // Si esa sesión ya se terminó (por ejemplo, se terminó sin señal), no la revivas: limpiala en la nube.
+      if (rem && sesiones.some(s => s.id === rem.id)) { if (!actual) db.doc('estado/actual').set({ sesion: '' }).catch(() => {}); }
+      else if (rem && !actual && !ls.get('actualSinSubir', false)) actual = rem;
+    }
+    if (ls.get('actualSinSubir', false)) guardarActual(); // lo último de este teléfono manda
+    ordenar(); ls.set('sesiones', sesiones); ls.set('pesos', pesos); ls.set('extras', extrasGuardados); ls.set('actual', actual);
+    const sinSubir = sesiones.filter(s => !ids.has(s.id)).map(s => s.id);
+    if (sinSubir.length) ls.set('pendientes', [...new Set([...ls.get('pendientes', []), ...sinSubir])]);
+    await subirPendientes();
+    for (const p of pesos) if (!pids.has(p.id)) { try { await db.collection('peso').doc(p.id).set(p); } catch {} }
+    if (!$('.sheet-bg') && !document.activeElement?.matches('input,textarea')) render();
+  } catch { dbOk = false; if (WEB && conexion() && vista !== 'hoy') render(); }
+}
+})();</script>
+</html>
