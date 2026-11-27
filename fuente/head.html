@@ -500,6 +500,31 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:va
 .campo{width:100%;height:50px;border-radius:14px;border:0;background:rgba(246,246,243,.07);box-shadow:inset 0 0 0 1px var(--line);color:var(--fg);padding:0 14px;font-size:16px;outline:none}
 .campo:focus{box-shadow:inset 0 0 0 2px var(--accent)}
 .sheet label.eyebrow{display:block;margin-top:6px}
+
+/* instructor */
+.coach{display:flex;align-items:flex-start;gap:9px;padding:9px 12px;border-radius:14px;background:rgba(212,245,90,.07);box-shadow:inset 0 0 0 1px rgba(212,245,90,.2);font-size:13.5px;line-height:1.35;color:rgba(246,246,243,.92);flex:none}
+.coach>i{flex:none;width:8px;height:8px;margin-top:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(212,245,90,.8)}
+.coach>span{flex:1;min-width:0}
+.coach.cargando>span{color:rgba(246,246,243,.5)}
+.coach.cargando>i{animation:latido 1.2s ease-in-out infinite}
+.coach.toca{cursor:pointer}
+.preg-link{display:block;margin-top:3px;font-size:12.5px;font-weight:700;color:var(--accent)}
+.sess.t3 .preg-link{display:none}
+.preg-card{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;text-align:left;color:var(--fg);font:inherit;border:0;cursor:pointer}
+.preg-card>i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(212,245,90,.8)}
+.preg-card>span{flex:1;display:flex;flex-direction:column;gap:2px}.preg-card small{color:var(--muted);font-size:13px}
+.preg-card .ic{width:18px;height:18px;opacity:.6}
+.charla{display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow:auto;margin:6px 0 10px}
+.msg{padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.4;max-width:88%}
+.msg.yo{align-self:flex-end;background:rgba(246,246,243,.1);border-bottom-right-radius:6px}
+.msg.ella{align-self:flex-start;background:rgba(212,245,90,.08);box-shadow:inset 0 0 0 1px rgba(212,245,90,.22);border-bottom-left-radius:6px}
+.msg.ella.cargando{color:rgba(246,246,243,.5)}.msg.ella.error{color:var(--danger);box-shadow:inset 0 0 0 1px rgba(255,107,107,.3);background:transparent}
+.hist-coach{font-size:13px;line-height:1.4;margin-top:6px;padding-left:10px;border-left:2px solid var(--accent);color:var(--fg);opacity:.85}
+.chip-coach{flex:none;align-self:center;height:32px;padding:0 12px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:13px;white-space:nowrap}
+.sheet .coach{margin:4px 0 2px}
+.sess.t2 .coach + .last-row{display:none}
+.sess.t3 .coach>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.coach.cargando>i{animation:none}}
 </style>
 
 <div id="app"></div>

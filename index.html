@@ -510,6 +510,31 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline-color:va
 .campo{width:100%;height:50px;border-radius:14px;border:0;background:rgba(246,246,243,.07);box-shadow:inset 0 0 0 1px var(--line);color:var(--fg);padding:0 14px;font-size:16px;outline:none}
 .campo:focus{box-shadow:inset 0 0 0 2px var(--accent)}
 .sheet label.eyebrow{display:block;margin-top:6px}
+
+/* instructor */
+.coach{display:flex;align-items:flex-start;gap:9px;padding:9px 12px;border-radius:14px;background:rgba(212,245,90,.07);box-shadow:inset 0 0 0 1px rgba(212,245,90,.2);font-size:13.5px;line-height:1.35;color:rgba(246,246,243,.92);flex:none}
+.coach>i{flex:none;width:8px;height:8px;margin-top:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(212,245,90,.8)}
+.coach>span{flex:1;min-width:0}
+.coach.cargando>span{color:rgba(246,246,243,.5)}
+.coach.cargando>i{animation:latido 1.2s ease-in-out infinite}
+.coach.toca{cursor:pointer}
+.preg-link{display:block;margin-top:3px;font-size:12.5px;font-weight:700;color:var(--accent)}
+.sess.t3 .preg-link{display:none}
+.preg-card{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;text-align:left;color:var(--fg);font:inherit;border:0;cursor:pointer}
+.preg-card>i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px rgba(212,245,90,.8)}
+.preg-card>span{flex:1;display:flex;flex-direction:column;gap:2px}.preg-card small{color:var(--muted);font-size:13px}
+.preg-card .ic{width:18px;height:18px;opacity:.6}
+.charla{display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow:auto;margin:6px 0 10px}
+.msg{padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.4;max-width:88%}
+.msg.yo{align-self:flex-end;background:rgba(246,246,243,.1);border-bottom-right-radius:6px}
+.msg.ella{align-self:flex-start;background:rgba(212,245,90,.08);box-shadow:inset 0 0 0 1px rgba(212,245,90,.22);border-bottom-left-radius:6px}
+.msg.ella.cargando{color:rgba(246,246,243,.5)}.msg.ella.error{color:var(--danger);box-shadow:inset 0 0 0 1px rgba(255,107,107,.3);background:transparent}
+.hist-coach{font-size:13px;line-height:1.4;margin-top:6px;padding-left:10px;border-left:2px solid var(--accent);color:var(--fg);opacity:.85}
+.chip-coach{flex:none;align-self:center;height:32px;padding:0 12px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:13px;white-space:nowrap}
+.sheet .coach{margin:4px 0 2px}
+.sess.t2 .coach + .last-row{display:none}
+.sess.t3 .coach>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.coach.cargando>i{animation:none}}
 </style>
 
 <div id="app"></div>
@@ -688,8 +713,8 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 const WEB = true;
 const TXT_SIN_NUBE = 'Se está guardando solo en este teléfono. Conectalo con tu Drive para no perder nada.';
 const conexion = () => ls.get('conexion', null);
-async function llamarDrive(op, extra, c = conexion()) {
-  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 25000);
+async function llamarDrive(op, extra, c = conexion(), espera = 25000) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), espera);
   try {
     const r = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ clave: c.clave, op, ...extra }), signal: ctl.signal });
     const j = await r.json(); if (!j.ok) throw new Error(j.error || 'error'); return j.r;
@@ -703,6 +728,8 @@ async function obtenerDB() {
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 document.documentElement.classList.add('web');
 const OBJETIVO_PESO = ''; // el repositorio es público: ningún dato de salud en el código
+// Instructor: lo responde Gemini desde el script privado de tu planilla.
+const pedirConsejo = (tipo, datos) => conexion() ? llamarDrive('consejo', { tipo, ...datos }, conexion(), tipo === 'ejercicio' ? 50000 : 90000) : Promise.reject(new Error('sin-conexion'));
 
 // ---------- Íconos ----------
 const I = {
@@ -713,6 +740,7 @@ const I = {
   more: '<svg class="ic" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="18.5" cy="12" r="1.8" fill="currentColor"/></svg>',
   next: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   timer: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 10v3.5l2.5 2M9.5 3h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  chat: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
   note: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z M14 4v5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
   skip: '<svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
 };
@@ -790,7 +818,7 @@ if (!WEB) try {
 let animDir = '';
 function render() {
   const app = $('#app');
-  if (vista === 'hoy' && actual) { document.querySelectorAll('.toast:not(.top)').forEach(x => x.remove()); app.innerHTML = vistaSesion(); ajustar(); scrollStrip(); }
+  if (vista === 'hoy' && actual) { document.querySelectorAll('.toast:not(.top)').forEach(x => x.remove()); app.innerHTML = vistaSesion(); ajustar(); scrollStrip(); if (pos() >= 0) asegurarConsejo(pos()); }
   else app.innerHTML = (vista === 'hoy' ? vistaInicio() : vista === 'historial' ? vistaHistorial() : vistaPeso()) + tabbar();
   if (timer.id) tick();
 }
@@ -834,6 +862,7 @@ function vistaInicio() {
   <div class="dias" role="radiogroup" aria-label="Elegí el día">${[1, 2, 3].map(d => `<button class="dia-b ${d === dia ? 'on' : ''}" role="radio" aria-checked="${d === dia}" data-act="elegir-dia" data-dia="${d}"><b>Día ${d}</b><small>${d === sug.dia ? 'te toca' : RUTINA[d].ejercicios.length + ' ejercicios'}</small></button>`).join('')}</div>
   ${accion}</section>
   <div class="stack">${WEB && !dbOk ? avisoGuardado() : ''}
+  ${puedePreguntar() ? `<button class="card preg-card" data-act="preguntar"><i></i><span><b>Preguntale a tu asistente</b><small>Peso, descanso, técnica o cómo venís</small></span>${I.next}</button>` : ''}
   <ul class="card ex-list" aria-label="Ejercicios de hoy">${cards}</ul>
   ${semanaHTML()}${WEB ? '' : avisoGuardado()}</div></div>`;
 }
@@ -868,6 +897,26 @@ function etapaActivacion() {
 }
 // El número grande y la unidad chica, así «11,5 kg» entra en pantallas angostas.
 const pesoHTML = (n, id) => { const t = kgx(n, id); return t.endsWith(' kg') ? esc(t.slice(0, -3)) + '<small> kg</small>' : esc(t); };
+// ---------- Instructor (Gemini, solo en la versión web conectada a Drive) ----------
+const pidiendo = new Set(), fallidos = new Set();
+function coachHTML(e, i) {
+  if (!pedirConsejo) return '';
+  const c = (actual.consejos || {})[e.id];
+  if (!c) return pidiendo.has(e.id) ? `<div class="coach cargando" id="coach-${e.id}"><i></i><span>Tu asistente está mirando tus últimas series…</span></div>` : '';
+  const chip = c.peso && Math.abs(c.peso - (+e.peso || 0)) >= 0.25 ? `<button class="chip-coach" data-act="coach-peso" data-e="${i}">Usar ${esc(kgx(c.peso, e.id))}</button>` : '';
+  return `<div class="coach toca" id="coach-${e.id}" data-act="preguntar" role="button" tabindex="0"><i></i><span>${esc(c.mensaje)}<b class="preg-link">Preguntale ›</b></span>${chip}</div>`;
+}
+function asegurarConsejo(i) {
+  const e = actual && actual.ejercicios[i];
+  if (!pedirConsejo || !e || e.omitido || e.series.length >= e.nSeries || (actual.consejos || {})[e.id] || pidiendo.has(e.id) || fallidos.has(e.id)) return;
+  pidiendo.add(e.id);
+  const sid = actual.id;
+  pedirConsejo('ejercicio', { ejercicio: { nombre: e.nombre, objetivo: e.objetivo, pesoCargado: +e.peso || 0, reps: e.reps, seriesHoy: e.series.map(x => ({ peso: x.peso, reps: x.reps })), nota: e.nota || '', tipo: TIPO[e.id] === 'm' ? 'mancuernas' : TIPO[e.id] === 'c' ? 'corporal' : 'máquina' } })
+    .then(c => { if (!actual || actual.id !== sid || !c || !c.mensaje) throw 0; actual.consejos = { ...(actual.consejos || {}), [e.id]: c }; guardarActual(); })
+    .catch(() => fallidos.add(e.id))
+    .finally(() => { pidiendo.delete(e.id); const el = $('#coach-' + e.id); if (el && actual) { const k = actual.ejercicios.indexOf(e); el.outerHTML = coachHTML(e, k) || ''; ajustar(); } });
+  const el = $('#coach-' + e.id); if (!el) { const d = $('.dock'); if (d) { d.insertAdjacentHTML('afterbegin', coachHTML(e, i)); ajustar(); } }
+}
 function etapaEjercicio(i) {
   const e = actual.ejercicios[i]; const u = ultimoRegistro(e.id);
   const last = u ? `Última vez <b>${u.series.map(x => esc(kgx(x.peso, e.id).replace(' kg', '')) + '×' + esc(x.reps || '?')).join(' · ')}</b>` : '';
@@ -876,7 +925,7 @@ function etapaEjercicio(i) {
       : `<button class="set ${k === e.series.length && !e.omitido ? 'next' : 'd' + Math.min(2, k - e.series.length)}" data-act="set" data-e="${i}" data-k="${k}" aria-label="Marcar serie ${k + 1}"><b>${k + 1}</b></button>`; }).join('');
   const sinPeso = !(+e.peso) && TIPO[e.id] !== 'c', prog = progresion(e.id);
   const info = (last || prog || e.omitido || e.nota) ? `<div class="last-row"><div class="last">${last}</div>${prog}${e.omitido ? `<button class="chip-on" data-act="omitir" data-e="${i}">Omitido · deshacer</button>` : ''}${e.nota && !e.omitido ? `<button class="chip-on" data-act="nota" data-e="${i}">${I.note}Nota</button>` : ''}</div>` : '';
-  return `${info}<div class="ctrls carga">
+  return `${coachHTML(e, i)}${info}<div class="ctrls carga">
       <div class="stepper big"><button data-act="peso" data-e="${i}" data-d="-1" aria-label="Menos peso">${I.minus}</button><button class="mid" data-act="peso-hoja" data-e="${i}" aria-label="Elegir el peso"><span class="val ${sinPeso ? 'vacio' : (!(+e.peso) ? 'corp' : '')}" id="peso-${i}">${sinPeso ? 'Elegir' : pesoHTML(e.peso, e.id)}</span><span class="lbl">peso</span></button><button data-act="peso" data-e="${i}" data-d="1" aria-label="Más peso">${I.plus}</button></div>
       <div class="stepper"><button data-act="reps" data-e="${i}" data-d="-1" aria-label="Menos repeticiones">${I.minus}</button><div class="mid"><span class="val" id="reps-${i}">${esc(e.reps)}</span><span class="lbl">rep</span></div><button data-act="reps" data-e="${i}" data-d="1" aria-label="Más repeticiones">${I.plus}</button></div>
     </div>
@@ -941,7 +990,7 @@ function vistaHistorial() {
   const semana = sesiones.filter(s => new Date(s.fin) >= lunes).length;
   const mes = sesiones.filter(s => { const d = new Date(s.fin); return d.getMonth() === ahora.getMonth() && d.getFullYear() === ahora.getFullYear(); }).length;
   const u = ultima();
-  const filas = sesiones.slice(0, 40).map(s => `<div class="li"><div class="l"><div style="font-weight:700">Día ${s.dia} <span class="muted" style="font-weight:500">· ${fechaCorta(s.fin)}</span></div>${s.nota ? '<div class="muted" style="font-size:13px;margin-top:2px">' + esc(s.nota) + '</div>' : ''}</div><div class="r"><div>${s.hechas}/${s.total}</div><span class="tag ${s.completa ? 'ok' : 'warn'}">${s.completa ? 'completa' : 'incompleta'}</span></div></div>`).join('') || '<p class="muted" style="margin:14px 0">Todavía no hay sesiones guardadas.</p>';
+  const filas = sesiones.slice(0, 40).map(s => `<div class="li"><div class="l"><div style="font-weight:700">Día ${s.dia} <span class="muted" style="font-weight:500">· ${fechaCorta(s.fin)}</span></div>${s.nota ? '<div class="muted" style="font-size:13px;margin-top:2px">' + esc(s.nota) + '</div>' : ''}${s.instructor ? '<div class="hist-coach">' + esc(s.instructor) + '</div>' : ''}</div><div class="r"><div>${s.hechas}/${s.total}</div><span class="tag ${s.completa ? 'ok' : 'warn'}">${s.completa ? 'completa' : 'incompleta'}</span></div></div>`).join('') || '<p class="muted" style="margin:14px 0">Todavía no hay sesiones guardadas.</p>';
   const cargas = [1, 2, 3].map(d => `<section class="card"><div class="list"><div class="li" style="padding-bottom:8px"><span class="eyebrow">Día ${d}</span><span class="muted" style="font-size:12px">carga máxima</span></div>${RUTINA[d].ejercicios.map(([id, n]) => {
     const pts = []; for (const s of sesiones) { const e = (s.ejercicios || []).find(x => x.id === id); if (e && e.series.length) pts.push(Math.max(...e.series.map(x => +x.peso || 0))); if (pts.length >= 10) break; }
     pts.reverse(); const lastV = pts.at(-1);
@@ -1008,6 +1057,7 @@ function hojaMenu() {
     <span class="eyebrow" style="margin-top:10px">Sesión · ${hechas} de ${total} series</span>` : `<p>${hechas} de ${total} series</p>`;
   hoja(`<h3>Día ${actual.dia}</h3>${exItems}
     ${hechas === 0 ? `<span class="eyebrow" style="margin-top:6px">Cambiar de día</span>${diasHTML()}` : ''}
+    ${puedePreguntar() ? `<button class="menu-item" data-act="preguntar">${I.chat}Preguntale a tu asistente</button>` : ''}
     ${WEB ? `<button class="menu-item" data-act="conectar">${I.note}${dbOk ? 'Conexión con Drive' : 'Conectar con Drive'}</button>` : ''}
     <button class="menu-item" data-act="finalizar">${I.check}Terminar y guardar</button>
     <button class="menu-item danger" data-act="descartar">${I.skip}Descartar la sesión</button>
@@ -1018,9 +1068,51 @@ function hojaFinal() {
   const faltan = actual.ejercicios.filter(e => e.omitido || e.series.length < e.nSeries).map(e => e.nombre);
   hoja(`<span class="eyebrow">Día ${actual.dia}</span><h3>${hechas} de ${total} series</h3>
     <p>${faltan.length ? 'Queda incompleta. Quedó pendiente ' + esc(faltan.slice(0, 2).join(' y ')) + (faltan.length > 2 ? ' y ' + (faltan.length - 2) + ' más' : '') + '. La próxima vez te propongo si repetir o seguir.' : 'Sesión completa. La próxima te toca el Día ' + (actual.dia % 3 + 1) + '.'}</p>
+    ${pedirConsejo && hechas ? `<div class="coach ${actual.instructor ? '' : 'cargando'}" id="coach-fin"><i></i><span>${actual.instructor ? esc(actual.instructor) : 'Tu asistente está mirando la sesión…'}</span></div>` : ''}
     <textarea class="note" id="nota-gral" placeholder="¿Cómo te sentiste? (opcional)">${esc(actual.nota)}</textarea>
     <button class="btn btn-accent btn-block" data-act="guardar">Guardar sesión</button>
     <button class="btn btn-soft btn-block" data-act="cerrar-hoja-btn">Seguir entrenando</button>`);
+}
+function consejoCierre() {
+  if (!pedirConsejo || !actual || actual.instructor) return;
+  const { hechas, total } = conteo(actual), sid = actual.id; if (!hechas) return;
+  pedirConsejo('cierre', { sesion: { dia: actual.dia, hechas, total, nota: actual.nota || '', ejercicios: actual.ejercicios.map(e => ({ nombre: e.nombre, objetivo: e.objetivo, omitido: e.omitido, nota: e.nota || '', series: e.series.map(x => ({ peso: x.peso, reps: x.reps })) })) } })
+    .then(c => {
+      if (!c || !c.mensaje) throw 0;
+      if (!actual || actual.id !== sid) { const s = sesiones.find(x => x.id === sid); if (s && !s.instructor) { s.instructor = c.mensaje; guardarSesion(s); if (vista === 'historial') render(); } return; }
+      actual.instructor = c.mensaje; guardarActual(); const el = $('#coach-fin'); if (el) { el.classList.remove('cargando'); el.querySelector('span').textContent = c.mensaje; } })
+    .catch(() => { const el = $('#coach-fin'); if (el) el.remove(); });
+}
+// ---------- Preguntas a tu asistente (misma asistente de Creative OS, en modo entrenadora) ----------
+const charla = [];
+const puedePreguntar = () => !!pedirConsejo && dbOk;
+function charlaHTML() { return charla.map(m => `<div class="msg yo">${esc(m.p)}</div><div class="msg ella ${m.r == null ? 'cargando' : ''} ${m.error ? 'error' : ''}">${m.r == null ? 'Lo está pensando bien, puede tardar medio minuto…' : esc(m.r)}</div>`).join(''); }
+function hojaPregunta() {
+  hoja(`<span class="eyebrow">Tu asistente</span><h3>Preguntale</h3>
+    <div class="charla" id="preg-log">${charlaHTML() || '<p class="muted" style="font-size:14px;margin:0">Sabe en qué ejercicio estás, tus últimas series y cómo venís. Podés dictar con el micrófono del teclado.</p>'}</div>
+    <textarea class="note" id="preg" maxlength="500" placeholder="Ej.: me molesta el hombro, ¿sigo con este peso?"></textarea>
+    <button class="btn btn-accent btn-block" data-act="preg-ok">Preguntar</button>
+    <button class="btn btn-soft btn-block" data-act="cerrar-hoja-btn">Volver</button>`);
+  const log = $('#preg-log'); if (log) log.scrollTop = log.scrollHeight;
+}
+function contextoPregunta() {
+  const p = actual ? pos() : -1, e = p >= 0 ? actual.ejercicios[p] : null;
+  return {
+    entrenando: !!actual, dia: actual ? actual.dia : null,
+    ejercicio: e ? { nombre: e.nombre, objetivo: e.objetivo, pesoCargado: +e.peso || 0, reps: e.reps, seriesHoy: e.series.map(x => ({ peso: x.peso, reps: x.reps })), nota: e.nota || '' } : null,
+    sesionHoy: actual ? actual.ejercicios.map(x => ({ nombre: x.nombre, hechas: x.series.length, de: x.nSeries, omitido: !!x.omitido })) : null,
+    ultimasSesiones: sesiones.slice(0, 3).map(s => ({ fecha: s.fin, dia: s.dia, hechas: s.hechas, total: s.total, nota: s.nota || '' })),
+    charlaPrevia: charla.filter(m => m.r && !m.error).slice(-3).map(m => ({ pregunta: m.p, respuesta: m.r })),
+  };
+}
+function enviarPregunta() {
+  const ta = $('#preg'), q = ta ? ta.value.trim() : ''; if (!q) { ta && ta.focus(); return; }
+  const ctx = contextoPregunta(), m = { p: q, r: null }; charla.push(m); if (charla.length > 8) charla.shift();
+  ta.value = ''; const log = $('#preg-log'); const pinta = () => { const l = $('#preg-log'); if (l) { l.innerHTML = charlaHTML(); l.scrollTop = l.scrollHeight; } }; pinta();
+  pedirConsejo('pregunta', { pregunta: q, contexto: ctx })
+    .then(c => { if (!c || !c.mensaje) throw 0; m.r = c.mensaje; })
+    .catch(() => { m.r = 'No pude hablar con tu asistente. Probá de nuevo en un rato.'; m.error = true; })
+    .finally(pinta);
 }
 function hojaDescartar() {
   hoja(`<h3>¿Descartar la sesión?</h3><p>No se guarda nada y la rotación no avanza.</p>
@@ -1068,7 +1160,7 @@ document.addEventListener('click', async ev => {
       while (e.series.length <= k) e.series.push({ peso: e.peso, reps: e.reps, t: hoyISO() }); recordarCarga(e);
       const c = conteo(actual);
       if (c.hechas >= c.total) { clearInterval(timer.id); timer.id = null; toast('Hiciste todas las series'); }
-      else iniciarDescanso(DESCANSO);
+      else iniciarDescanso(((actual.consejos || {})[e.id] || {}).descanso || DESCANSO);
       try { navigator.vibrate && navigator.vibrate(30); } catch {}
     }
     guardarActual(); render();
@@ -1080,10 +1172,13 @@ document.addEventListener('click', async ev => {
   else if (a === 'omitir') { const e = actual.ejercicios[i]; e.omitido = !e.omitido; guardarActual(); cerrarHoja(); render(); }
   else if (a === 'nota') hojaNota(i);
   else if (a === 'nota-ok') { actual.ejercicios[i].nota = ($('#nota-ex').value || '').trim().slice(0, 500); guardarActual(); cerrarHoja(); render(); }
-  else if (a === 't-start') { iniciarDescanso(DESCANSO); render(); }
+  else if (a === 't-start') { const ce = actual.ejercicios[pos()]; iniciarDescanso((ce && ((actual.consejos || {})[ce.id] || {}).descanso) || DESCANSO); render(); }
+  else if (a === 'preguntar') { if (puedePreguntar()) hojaPregunta(); }
+  else if (a === 'preg-ok') enviarPregunta();
+  else if (a === 'coach-peso') { const e = actual.ejercicios[i], c = (actual.consejos || {})[e.id]; if (c && c.peso) { e.peso = c.peso; recordarCarga(e); guardarActual(); render(); toast('Peso ajustado a ' + kgx(e.peso, e.id)); } }
   else if (a === 't') { timer.fin += +b.dataset.d * 1000; timer.dur += +b.dataset.d; tick(); }
   else if (a === 't-stop') { clearInterval(timer.id); timer.id = null; render(); }
-  else if (a === 'finalizar') hojaFinal();
+  else if (a === 'finalizar') { hojaFinal(); consejoCierre(); }
   else if (a === 'descartar') hojaDescartar();
   else if (a === 'conectar') hojaConexion();
   else if (a === 'cx-ok') {

@@ -12,7 +12,7 @@ const CLAVE = 'CAMBIAME';
 const HOJAS = {
   datos: ['Ruta', 'Contenido', 'Actualizado'],
   series: ['Sesión', 'Fecha', 'Día', 'Ejercicio', 'Serie', 'Peso (kg)', 'Reps', 'Nota del ejercicio'],
-  sesiones: ['Sesión', 'Inicio', 'Fin', 'Día', 'Series hechas', 'Series totales', 'Completa', 'Omitidos', 'Activación', 'Nota'],
+  sesiones: ['Sesión', 'Inicio', 'Fin', 'Día', 'Series hechas', 'Series totales', 'Completa', 'Omitidos', 'Activación', 'Nota', 'Instructor'],
   peso: ['Id', 'Fecha', 'Peso corporal (kg)'],
 };
 const NOMBRES = { datos: 'Datos de la app', series: 'Series', sesiones: 'Sesiones', peso: 'Peso corporal' };
@@ -30,6 +30,11 @@ function doPost(e) {
   let b;
   try { b = JSON.parse(e.postData.contents); } catch (x) { return salida_({ ok: false, error: 'json' }); }
   if (CLAVE === 'CAMBIAME' || b.clave !== CLAVE) return salida_({ ok: false, error: 'clave' });
+  // El instructor (Gemini) vive en otro archivo privado del mismo proyecto: Instructor.gs. No toma el candado porque tarda.
+  if (b.op === 'consejo') {
+    if (typeof consejo_ !== 'function') return salida_({ ok: false, error: 'sin-instructor' });
+    try { return salida_({ ok: true, r: consejo_(b) }); } catch (x) { return salida_({ ok: false, error: String(x.message || x) }); }
+  }
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     if (b.op === 'ping') return salida_({ ok: true, r: 'ok' });
@@ -55,7 +60,45 @@ function guardar_(ruta, data) {
   if (i >= 0) h.getRange(i + 2, 1, 1, 3).setValues([fila]); else h.appendRow(fila);
   if (ruta.startsWith('sesiones/')) sesionLegible_(data);
   if (ruta.startsWith('peso/')) pesoLegible_(data);
+  if (ruta.startsWith('sesiones/') || ruta.startsWith('peso/')) { try { resumenAsistente_(); } catch (x) { console.log('resumen: ' + x); } }
 }
+
+// ---------- resumen para tu asistente (la Gem de Gemini lo lee desde el contexto de Creative OS) ----------
+const DOC_RESUMEN = 'Gimnasio – resumen';
+function resumenAsistente_() {
+  const zona = Session.getScriptTimeZone(), f = d => d ? Utilities.formatDate(new Date(d), zona, 'dd/MM/yyyy') : '';
+  const ses = listar_('sesiones').sort((a, b) => String(b.fin).localeCompare(String(a.fin)));
+  const pesos = listar_('peso').sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+  const L = ['GIMNASIO DE GASTÓN. Actualizado: ' + Utilities.formatDate(new Date(), zona, 'yyyy-MM-dd HH:mm') + '.',
+    'Rutina fija de 3 días que rotan (Día 1, 2 y 3). La registra en su página del gimnasio en el iPhone. No se cambia la rutina ni se lo presiona a subir peso: él decide.'];
+  const u = ses[0];
+  if (u) {
+    L.push('Último entrenamiento: ' + f(u.fin) + ', Día ' + u.dia + (u.completa ? ' completo' : ' incompleto (' + u.hechas + ' de ' + u.total + ' series)') + '. Próximo: Día ' + (u.dia % 3 + 1) + '.');
+    L.push('Meta: 3 sesiones por semana. Las fechas de abajo sirven para calcular cuánto hace que no va.');
+  } else L.push('Todavía no hay sesiones guardadas.');
+  const cargas = {};
+  ses.slice().reverse().forEach(s => (s.ejercicios || []).forEach(e => { const x = (e.series || []).slice(-1)[0]; if (x) cargas[e.nombre] = { peso: x.peso, reps: x.reps, n: e.series.length, de: e.nSeries, fecha: s.fin }; }));
+  const nombres = Object.keys(cargas);
+  if (nombres.length) { L.push('', 'CARGAS ACTUALES (última vez de cada ejercicio)'); nombres.forEach(n => { const c = cargas[n]; L.push('- ' + n + ': ' + (+c.peso ? String(c.peso).replace('.', ',') + ' kg' : 'sin peso') + ' × ' + c.reps + ' (' + c.n + ' de ' + c.de + ' series, ' + f(c.fecha) + ')'); }); }
+  if (ses.length) {
+    L.push('', 'ÚLTIMAS SESIONES');
+    ses.slice(0, 8).forEach(s => {
+      const omit = (s.ejercicios || []).filter(e => e.omitido).map(e => e.nombre);
+      const notas = (s.ejercicios || []).filter(e => e.nota).map(e => e.nombre + ': ' + e.nota);
+      L.push('- ' + f(s.fin) + ' · Día ' + s.dia + ' · ' + s.hechas + '/' + s.total + ' series' + (omit.length ? ' · omitió ' + omit.join(', ') : '') +
+        (s.nota ? ' · cómo se sintió: ' + s.nota : '') + (notas.length ? ' · notas: ' + notas.join('; ') : '') + (s.instructor ? ' · resumen del entrenador: ' + s.instructor : ''));
+    });
+  }
+  if (pesos.length) L.push('', 'PESO CORPORAL: ' + pesos.slice(0, 5).map(p => String(p.kg).replace('.', ',') + ' kg (' + f(p.fecha) + ')').join(' · '));
+  const ss = SpreadsheetApp.getActive(), padre = DriveApp.getFileById(ss.getId()).getParents(), carpeta = padre.hasNext() ? padre.next() : DriveApp.getRootFolder();
+  const it = carpeta.getFilesByName(DOC_RESUMEN); let doc;
+  if (it.hasNext()) doc = DocumentApp.openById(it.next().getId());
+  else { doc = DocumentApp.create(DOC_RESUMEN); DriveApp.getFileById(doc.getId()).moveTo(carpeta); }
+  doc.getBody().setText(L.join('\n')); doc.saveAndClose();
+  return doc.getUrl();
+}
+/** Correlo una vez a mano para crear el resumen con lo que ya tenés guardado. */
+function crearResumen() { console.log(resumenAsistente_()); }
 
 // ---------- hojas para leer (y para Gemini) ----------
 function borrarDe_(h, id) {
@@ -71,7 +114,8 @@ function sesionLegible_(s) {
   (s.ejercicios || []).forEach(e => (e.series || []).forEach((x, k) => filas.push([s.id, fecha_(x.t || s.fin), 'Día ' + s.dia, e.nombre, k + 1, +x.peso || 0, +x.reps || '', e.nota || ''])));
   if (filas.length) hs.getRange(hs.getLastRow() + 1, 1, filas.length, filas[0].length).setValues(filas);
   const omit = (s.ejercicios || []).filter(e => e.omitido).map(e => e.nombre).join(', ');
-  hx.appendRow([s.id, fecha_(s.inicio), fecha_(s.fin), 'Día ' + s.dia, s.hechas || 0, s.total || 0, s.completa ? 'Sí' : 'No', omit, [...(s.activacion || []), ...(s.extras || [])].join(', '), s.nota || '']);
+  if (hx.getRange(1, 11).getValue() !== 'Instructor') hx.getRange(1, 11).setValue('Instructor').setFontWeight('bold');
+  hx.appendRow([s.id, fecha_(s.inicio), fecha_(s.fin), 'Día ' + s.dia, s.hechas || 0, s.total || 0, s.completa ? 'Sí' : 'No', omit, [...(s.activacion || []), ...(s.extras || [])].join(', '), s.nota || '', s.instructor || '']);
 }
 function pesoLegible_(p) { const h = hoja_('peso'); borrarDe_(h, p.id); h.appendRow([p.id, fecha_(p.fecha), p.kg]); }
 
